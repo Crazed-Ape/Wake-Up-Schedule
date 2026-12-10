@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060f">
+<title>Wake-Up Schedule for iPhone</title>
+<link rel="stylesheet" href="../site.css">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<style>
+  #copied { color: var(--alarm); font: 500 13px var(--mono); margin-left: 6px; }
+  details.how { margin-top: 10px; }
+  details.how summary { cursor: pointer; color: var(--accent); min-height: 32px; }
+  details.how ol { margin: 8px 0 0; padding-left: 22px; }
+  details.how li { margin: 6px 0; }
+  textarea#fallback { width: 100%; height: 140px; margin-top: 10px; font: 12px var(--mono); background: #0b0f2a; color: var(--label); border: 1px solid var(--line); border-radius: 10px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../"><svg class="back-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>All downloads</a>
+  <div class="eyebrow" style="margin-top:16px">Wake-Up Schedule · iPhone</div>
+  <h1 style="font-size:clamp(30px,6vw,44px)">Set it up on your iPhone</h1>
+  <p class="lede">It takes about five minutes. Do these on the iPhone itself. Your place in this list is saved, so it's fine to switch apps and come back.</p>
+  <p class="note">It runs inside <b>Scriptable</b>, a free app that runs small scripts and widgets. Two things reach the internet: an optional weather lookup, which sends a rounded location (about 1 km) to Open-Meteo, and a daily look for a newer version of the script, which sends nothing about you.</p>
+
+  <ol class="steps" id="steps">
+    <li data-k="app"><b>Get Scriptable</b> (free) from the App Store.<br>
+      <a class="btn" style="margin-top:10px" href="https://apps.apple.com/us/app/scriptable/id1405459188">Open the App Store</a>
+    </li>
+    <li data-k="copy"><b>Copy the script.</b> Tap the button, then come back here.<br>
+      <button class="btn" style="margin-top:10px" id="copy" type="button">Copy the script</button><span id="copied" aria-live="polite"></span>
+      <div class="small" style="margin-top:8px">Copying didn't work? Press and hold in the box that appears, choose Select All, then Copy. Or <a href="Wake-Up.js" download="Wake-Up.js">download it</a> and, in the Files app, move it to iCloud Drive &gt; Scriptable: it shows up in Scriptable as Wake-Up, and you can skip step 3.</div>
+      <textarea id="fallback" readonly aria-label="The script"></textarea>
+    </li>
+    <li data-k="paste"><b>Paste it into Scriptable.</b> Open Scriptable, tap <b>+</b> (top right), tap in the empty page, and choose <b>Paste</b>. Tap the title at the top and name it <code>Wake-Up</code>, then tap <b>Done</b>.</li>
+    <li data-k="run"><b>Run it once.</b> Tap <code>Wake-Up</code> in the list. It asks two things first: whether to follow a calendar (if your shifts or events are in one, your bedtime and alarm then follow it by themselves) and whether to show the weather. Then its menu opens: set your event time (when you need to be somewhere) and your steps. Allow the questions iOS asks.</li>
+    <li data-k="lock"><b>Put it on your Lock Screen.</b> Lock the phone, then press and hold the Lock Screen → <b>Customize</b> → <b>Lock Screen</b>. Tap the widget area under the clock, then pick <b>Scriptable</b> and the wide (rectangle) widget. Tap the new widget, set <b>Script</b> to <code>Wake-Up</code>, and close it. Tap <b>Done</b>.
+      <details class="how"><summary>Keeping another widget there, and other layouts</summary>
+        <ol>
+          <li>The row under the clock holds two wide widgets, or one wide and two round ones. So a calendar widget and Wake-Up fit side by side.</li>
+          <li>The round widget shows one time, big, with AM or PM under it. Type <code>bed</code> or <code>alarm</code> in its <b>Parameter</b> to keep it on that time all day: two round ones can show both.</li>
+          <li>The line above the clock can show Wake-Up too: tap the date and pick Scriptable.</li>
+          <li>Other looks are in the script's menu under <b>Lock Screen</b>: plain words (one instruction, like SLEEP NOW), or the first layouts. Countdowns read "2 hr, 10 min" unless you pick a timer there.</li>
+        </ol>
+      </details>
+    </li>
+    <li data-k="home"><b>Optional: on your Home Screen too.</b> Press and hold an empty spot → <b>Edit</b> → <b>Add Widget</b> → <b>Scriptable</b>, pick a size, then press and hold the widget → <b>Edit Widget</b> → Script: <code>Wake-Up</code>. It shows the desktop widget's night sky behind it, as a still picture; the script's menu → <b>Background</b> picks another one, its strength, or off.</li>
+    <li data-k="alarms" id="alarmStep"><b>Optional: let it set your alarms.</b> <span id="alarmText">iOS only lets Shortcuts make alarms, so this takes one shortcut, built once. A ready-made one to add with a tap is coming.</span>
+      <a class="btn" id="alarmBtn" style="margin-top:10px;display:none" href="#">Add the alarm shortcut</a>
+      <!-- Kept in step with iphone/ALARMS.md. -->
+      <details class="how" id="alarmHow"><summary>Build the shortcut yourself (about 5 minutes)</summary>
+        <ol>
+          <li>Settings → Apps → Shortcuts → Advanced: turn on <b>Allow Deleting Without Confirmation</b>.</li>
+          <li>In Shortcuts, tap <b>+</b> and name it exactly <code>Wake-Up Alarms</code>.</li>
+          <li>Add <b>Run Script</b> (Scriptable). Script: <code>Wake-Up</code>. Parameter: <code>alarms</code>. <b>Run In App</b> off.</li>
+          <li>Add <b>Find Alarms</b> with the filter <b>Label contains Wake-Up</b>. Check the filter is there: without it, the next step deletes every alarm.</li>
+          <li>Add <b>Delete Alarms</b> (it takes the alarms from Find Alarms).</li>
+          <li>Add <b>Get Dictionary Value</b>: <code>alarms</code> in the Run Script result.</li>
+          <li>Add <b>Repeat with Each</b> over that value.</li>
+          <li>Inside it, add <b>Get Dictionary Value</b> <code>time</code> in Repeat Item, then another for <code>label</code>.</li>
+          <li>Still inside, add <b>Create Alarm</b>: time = the first value, label = the second, no repeat.</li>
+          <li>Run it twice, then check Clock: each Wake-Up alarm is there once, named for its step.</li>
+          <li>To run it every evening: Automation → <b>+</b> → Time of Day → 6:00 PM, Daily, Run Immediately → Wake-Up Alarms. Add 9:00 PM and 11:00 PM the same way to catch late changes.</li>
+        </ol>
+        <p class="small">It only touches alarms with "Wake-Up" in the label, so don't use that word in your own alarms. The script's menu has <b>Set my alarms now</b> to run it from there.</p>
+      </details>
+    </li>
+  </ol>
+
+  <h3>Updates</h3>
+  <p class="small">The script looks for a newer version once a day and installs it by itself, keeping the version before so its menu can go back (menu → <b>Version</b>, which can also turn this off). It can only reach the new version while the project is public on GitHub. Until then, or if you turned updates off, come back here and repeat steps 2 and 3, pasting over the old script. Your schedule is kept either way.</p>
+
+  <footer><a href="../">Wake-Up Schedule</a> · <a href="../try/">Try it in your browser</a></footer>
+</main>
+<script src="../stars.js"></script>
+<script>
+// The shortcut's iCloud link. Empty until it's shared; then the last step offers it.
+var ALARM_SHORTCUT = "";
+if (ALARM_SHORTCUT) {
+  document.getElementById("alarmText").textContent = "Tap below, then Add Shortcut. The script's menu has \"Set my alarms now\" to try it.";
+  document.getElementById("alarmHow").querySelector("summary").textContent = "Or build it yourself (about 5 minutes)";
+  var b = document.getElementById("alarmBtn"); b.href = ALARM_SHORTCUT; b.style.display = "inline-flex";
+}
+
+// Copy: fetch the script and put it on the clipboard. Safari needs the clipboard call in the tap itself,
+// so the text goes in as a promise; anything that refuses gets the box to copy from by hand.
+var copied = document.getElementById("copied"), fb = document.getElementById("fallback");
+document.getElementById("copy").addEventListener("click", function () {
+  var text = fetch("Wake-Up.js", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+  function manual() {
+    text.then(function (t) { fb.value = t; fb.style.display = "block"; fb.focus(); fb.select(); copied.textContent = "Copy it from the box below."; })
+        .catch(function () { copied.textContent = "Couldn't load it. Try the download link."; });
+  }
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then(function (t) { return new Blob([t], { type: "text/plain" }); }) })])
+        .then(function () { copied.textContent = "✓ Copied"; }, manual);
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      text.then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { copied.textContent = "✓ Copied"; }, manual);
+    } else manual();
+  } catch (e) { manual(); }
+});
+</script>
+</body>
+</html>

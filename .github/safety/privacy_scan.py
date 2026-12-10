@@ -7,6 +7,10 @@ Usage: python3 -I .github/safety/privacy_scan.py [ROOT]   (exit 1 on any finding
 2. The private deny list: one term per line in the FK_DENY environment variable
    (an Actions secret), never a file.
 
+Font files (.ttf, .otf, .woff, .woff2 that also start with a font signature) get the deny list only:
+their glyph bytes often happen to look like e-mail addresses (Wake-Up-Schedule's Outfit and Nunito
+did), and a font holds no user data. A text file merely named like a font gets every check.
+
 An empty deny list fails closed in GitHub Actions (GITHUB_ACTIONS is "true"): a run that should have
 had the secret but didn't (it was never set, or a fork pull request, which GitHub gives no secrets)
 must not pass as if it had been scanned. The one exception is a public repository, read from the
@@ -25,6 +29,8 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 HOME_PATH = re.compile(r"(?:/home/|/Users/|[A-Za-z]:\\Users\\)([A-Za-z0-9._-]+)")
 SKIP_DIRS = {".git", "__pycache__"}
 ALLOWED_HOME_USERS = {"demo"}
+DENY_LIST_ONLY = (".ttf", ".otf", ".woff", ".woff2")
+FONT_SIGNATURES = (b"\x00\x01\x00\x00", b"true", b"OTTO", b"wOFF", b"wOF2")
 # Reserved test domains (RFC 2606 and 6761) can never belong to a real person.
 RESERVED_DOMAINS = {"example.com", "example.org", "example.net"}
 RESERVED_SUFFIXES = (".invalid", ".test", ".example")
@@ -39,14 +45,14 @@ def deny_terms(raw):
     return [t.strip().lower() for t in (raw or "").splitlines() if t.strip()]
 
 
-def scan_text(text, terms):
-    """Yield (kind, line number) for each finding."""
+def scan_text(text, terms, generic=True):
+    """Yield (kind, line number) for each finding. generic=False checks the deny list only."""
     for number, line in enumerate(text.splitlines(), 1):
-        for match in EMAIL.finditer(line):
+        for match in EMAIL.finditer(line) if generic else ():
             address = match.group(0)
             if "noreply" not in address.lower() and not reserved(address):
                 yield "email", number
-        for match in HOME_PATH.finditer(line):
+        for match in HOME_PATH.finditer(line) if generic else ():
             if match.group(1) not in ALLOWED_HOME_USERS:
                 yield "home path", number
         lowered = line.lower()
@@ -63,8 +69,11 @@ def scan_tree(root, terms):
                 continue
             path = os.path.join(dirpath, filename)
             with open(path, "rb") as handle:
-                text = handle.read().decode("utf-8", errors="replace")
-            for kind, number in scan_text(text, terms):
+                data = handle.read()
+            text = data.decode("utf-8", errors="replace")
+            font = filename.lower().endswith(DENY_LIST_ONLY) and data.startswith(FONT_SIGNATURES)
+            generic = not font
+            for kind, number in scan_text(text, terms, generic):
                 hits.append((path, number, kind))
     return hits
 
