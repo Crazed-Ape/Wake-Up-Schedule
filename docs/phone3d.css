@@ -127,8 +127,6 @@
 @keyframes ctaArrow { 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .cta-M::after, .dev3d-cta .ar { animation: none !important; } }
 
-/* The whole phone opens the browser version, like its invitation (hero.js). */
-.dev3d-float { cursor: pointer; }
 .dev3d-glow { pointer-events: none; }
 /* A faint reflection on the phone's glass (hero.js fills and moves it): the invitation with its lights, set off
    to the side the phone is turned, and the pointer while it is over the screen. It only adds light, as glass does. */
@@ -137,5 +135,5 @@
 .dev3d-refl .refl-cta::after { display: none; }
 .dev3d[data-near="2"] .dev3d-refl .refl-cta { opacity: .48; }
 .dev3d[data-near="3"] .dev3d-refl .refl-cta { opacity: .56; }
-.dev3d-refl .refl-cur { position: absolute; left: 0; top: 0; width: 22px; height: 26px; background: no-repeat 0 0 / 100% 100%; opacity: 0; filter: blur(.8px); transition: opacity .3s ease; will-change: transform; }
-.dev3d-refl .refl-cur.on { opacity: .3; }
+.dev3d-refl .refl-cur { position: absolute; left: 0; top: 0; width: 22px; height: 26px; background: no-repeat 0 0 / 100% 100%; opacity: 0; filter: blur(1.2px); transform-origin: 0 0; transition: opacity .3s ease; will-change: transform; }
+.dev3d-refl .refl-cur.on { opacity: .42; }

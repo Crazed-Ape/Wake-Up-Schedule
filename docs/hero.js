@@ -63,7 +63,7 @@
   var bx = base("--rx"), by = base("--ry");
   // A faint reflection on the glass, under the glare: a copy of the invitation with its own lights, set off to the
   // side the phone is turned (as a reflection of something floating over glass is), and a ghost of the pointer
-  // while it is over the screen. A page can't see the real pointer, so the ghost is the usual hand for the system.
+  // while it is over the screen. A page can't see the real pointer, so the ghost is the usual arrow or hand for the system.
   var refl = document.createElement("div"), echo = null, ghost = null, all = parts;
   refl.className = "dev3d-refl"; refl.setAttribute("aria-hidden", "true");
   scr.insertBefore(refl, scr.querySelector(".dev3d-glare"));
@@ -84,19 +84,32 @@
     if (window.MutationObserver) new MutationObserver(dress).observe(cta, { attributes: true, attributeFilter: ["class"] });
     if (window.ResizeObserver) { var ro = new ResizeObserver(place); ro.observe(cta); ro.observe(scr); } else addEventListener("resize", place);
     place();
-    // The whole phone opens the browser version, like its invitation.
-    // Judged by where the click lands, since a turned phone is partly behind its own holder for the browser.
-    dev.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest(".dev3d-cta")) return;
-      var r = scr.parentNode.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) cta.click();
-    });
   }
+  // A click or tap on the phone (not on its invitation, which opens the browser version) gives it a gentle push:
+  // it goes back the way its glass faces, away from the hand, then swings back a little past rest and settles.
+  // Judged by where the click lands, since a turned phone is partly behind its own holder for the browser.
+  var push = { p: 0, v: 0, t: 0 };
+  dev.addEventListener("click", function (e) {
+    if (still.matches || (e.target.closest && e.target.closest(".dev3d-cta"))) return;
+    var r = scr.parentNode.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    push.v = Math.min(push.v + 19, 24);   // quick clicks add up only so far
+    kick();
+  });
+  var shapes = null, shape = "";
   if (fine.matches) {
-    var dark = /Linux|X11/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
-    var hand = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 26"><path d="M6 2.2a1.9 1.9 0 0 1 3.8 0V10.2a1.7 1.7 0 0 1 3.4 0V11a1.7 1.7 0 0 1 3.4 0V12a1.6 1.6 0 0 1 3.2 0V17.5c0 4.2-2.8 7-7 7h-1.6c-2.600 0-4.300-1.200-5.600-3.400l-3.600-5.600c-.8-1.400.9-2.900 2.200-1.800l1.800 1.500z" fill="' + (dark ? "#16161a" : "#fff") + '" stroke="' + (dark ? "#fff" : "#111") + '" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+    // The pointer's usual look: an arrow over the phone, a hand over the invitation. Dark with a light outline
+    // where the system's pointer is dark (the arrow on a Mac and on Linux, the hand on Linux), light elsewhere.
+    // A dark pointer is drawn as a dim shape with a light edge, since glass only gives back light.
+    var ua = navigator.userAgent, linux = /Linux|X11/.test(ua) && !/Android/.test(ua), mac = /Macintosh|Mac OS X/.test(ua);
+    var draw = function (d, isDark) {
+      return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 26"><path d="' + d + '" fill="' + (isDark ? "#565c7e" : "#fff") + '" stroke="' + (isDark ? "#fff" : "#111") + '" stroke-width="1.3" stroke-linejoin="round"/></svg>') + '")';
+    };
+    shapes = {
+      arrow: draw("M3.2 1.8V20.4l4.7-4.2 3 7 3-1.3-3-6.8h6.3z", linux || mac),
+      hand: draw("M6 2.2a1.9 1.9 0 0 1 3.8 0V10.2a1.7 1.7 0 0 1 3.4 0V11a1.7 1.7 0 0 1 3.4 0V12a1.6 1.6 0 0 1 3.2 0V17.5c0 4.2-2.8 7-7 7h-1.6c-2.600 0-4.300-1.200-5.600-3.400l-3.600-5.600c-.8-1.400.9-2.900 2.200-1.800l1.800 1.500z", linux)
+    };
     ghost = document.createElement("span"); ghost.className = "refl-cur";
-    ghost.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(hand) + '")';
     refl.appendChild(ghost);
   }
   function setLevel(n) {
@@ -114,14 +127,20 @@
     if (!document.timeline) return;
     all.forEach(function (r) { if (r.getAnimations) r.getAnimations().forEach(function (a) { a.playbackRate = rate; a.startTime = document.timeline.currentTime; }); });
   };
-  function lean() {
+  function lean(t) {
     raf = 0;
     now.x += (aim.x - now.x) * .11; now.y += (aim.y - now.y) * .11; now.on += (aim.on - now.on) * .1;
-    var settled = Math.abs(aim.x - now.x) + Math.abs(aim.y - now.y) + Math.abs(aim.on - now.on) < .002;
+    // The push is a soft spring: about two swings a second, losing most of its swing each time.
+    var dt = Math.min(.05, push.t ? (t - push.t) / 1000 : .016); push.t = t;
+    push.v += (-150 * push.p - 7.4 * push.v) * dt; push.p = Math.max(-1.15, Math.min(1.15, push.p + push.v * dt));
+    var calm = Math.abs(push.p) + Math.abs(push.v) * .05 < .004;
+    if (calm) { push.p = push.v = push.t = 0; }
+    var settled = calm && Math.abs(aim.x - now.x) + Math.abs(aim.y - now.y) + Math.abs(aim.on - now.on) < .002;
     place();
     if (settled && !aim.x && !aim.y && !aim.on) { tilt.style.transform = ""; tilt.style.transition = ""; dev.style.removeProperty("--gx"); return; }
     tilt.style.transition = "none";
-    tilt.style.transform = "translate3d(" + (now.x * 7).toFixed(2) + "px," + (now.y * 5).toFixed(2) + "px,0) rotateX(" + (bx - now.y * 7).toFixed(2) + "deg) rotateY(" + (by + now.x * 13).toFixed(2) + "deg) scale(" + (1 + now.on * .022).toFixed(4) + ")";
+    tilt.style.transform = "translate3d(" + (now.x * 7).toFixed(2) + "px," + (now.y * 5).toFixed(2) + "px,0) rotateX(" + (bx - now.y * 7 + push.p * 1.6).toFixed(2) + "deg) rotateY(" + (by + now.x * 13 - push.p * 4.5).toFixed(2) + "deg) scale(" + (1 + now.on * .022).toFixed(4) + ")"
+      + (push.p ? " translateZ(" + (push.p * -34).toFixed(2) + "px) rotateZ(" + (push.p * 1.1).toFixed(2) + "deg)" : "");
     dev.style.setProperty("--gx", (50 - now.x * 45).toFixed(2) + "%");
     if (!settled) raf = requestAnimationFrame(lean);
   }
@@ -139,8 +158,10 @@
     aim.on = over ? 1 : 0;
     if (ghost) {
       var g = scr.getBoundingClientRect(), inside = e.clientX >= g.left && e.clientX <= g.right && e.clientY >= g.top && e.clientY <= g.bottom;
-      // The ghost sits a little down and to the side of the real pointer, where glass would show it.
-      if (inside) ghost.style.transform = "translate(" + ((e.clientX - g.left) / g.width * scr.clientWidth + 3 - now.x * 5).toFixed(1) + "px," + ((e.clientY - g.top) / g.height * scr.clientHeight + 9).toFixed(1) + "px)";
+      // The ghost sits well clear of the real pointer, down and to the side, and a little smaller: glass shows
+      // something held above it further off and softer. It slides a touch as the phone turns.
+      if (inside) ghost.style.transform = "translate(" + ((e.clientX - g.left) / g.width * scr.clientWidth + 15 - now.x * 11).toFixed(1) + "px," + ((e.clientY - g.top) / g.height * scr.clientHeight + 22 + now.y * 7).toFixed(1) + "px) scale(.94)";
+      var want = onCta ? "hand" : "arrow"; if (want !== shape) { shape = want; ghost.style.backgroundImage = shapes[want]; }
       ghost.classList.toggle("on", inside);
     }
     kick();
