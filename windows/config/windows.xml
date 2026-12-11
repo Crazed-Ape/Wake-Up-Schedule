@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings only the Windows app has, in the same format as package/contents/config/main.xml.
+     The Windows app reads both files: every key, its type and its default come from them. -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <group name="General">
+    <entry name="taskbarText" type="Bool"><label>Show the moon and text on the taskbar, next to the notification area</label><default>true</default></entry>
+    <entry name="taskbarTextShift" type="Int"><label>Move the taskbar text this many pixels away from the notification area, to clear other things there</label><default>0</default></entry>
+    <entry name="firstRunDone" type="Bool"><label>The welcome note on the first start has been shown</label><default>false</default></entry>
+  </group>
+</kcfg>

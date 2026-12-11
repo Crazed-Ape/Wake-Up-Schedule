@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wake-Up">
+<title>Wake-Up Schedule · In your browser</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="card.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.6 14.6A8.7 8.7 0 1 1 9.4 3.4a7 7 0 0 0 11.2 11.2Z"/></symbol></defs></svg>
+<main class="trymain">
+  <div class="topline"><a class="back" href="../"><svg class="back-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>All downloads</a><span class="small mono">Saved on this device only</span></div>
+  <div id="hint" class="hint" hidden>
+    <p><b>Start here:</b> tap the big time and set when you need to be somewhere. Bedtime, the alarm and every step follow from it.</p>
+    <button type="button" class="hintx" id="hintx" aria-label="Hide this tip">✕</button>
+  </div>
+  <div id="card" class="card">
+    <p class="loading">Loading… If this stays empty, a browser extension may be blocking this page's scripts.</p>
+  </div>
+  <p class="after">Tap any time to change it. The full versions add a panel or Lock Screen widget, alarms, reminders and calendar following: <a href="../">get one</a>.</p>
+</main>
+
+<!-- The time editor: one sheet for every time on the card. app.js fills it. -->
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"></dialog>
+
+<script src="../stars.js"></script>
+<script src="timeline.js"></script>
+<script src="backgrounds.js"></script>
+<script src="backdrop.js"></script>
+<script src="app.js"></script>
+<script>
+  // Works without a connection once opened, and can be installed from the browser (served pages only).
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function () {});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- The widget itself writes these. -->
+    <entry name="schedules" type="String"><label>Every saved schedule, as JSON: [{"title", "eventMin", "sleepHours", "eventLabel", "steps": [{"label", "before"}], "color", "days": [0 to 6]}]. Empty means one built-in schedule.</label><default></default></entry>
+    <entry name="activeSchedule" type="Int"><label>Which schedule is showing (0 is the first)</label><default>0</default></entry>
+    <entry name="lastPlanningDay" type="Int"><label>The weekday the day-following last acted on (0 Sunday to 6 Saturday, -1 never)</label><default>-1</default></entry>
+    <entry name="customColors" type="String"><label>Custom colours as JSON: [{"h": hue, "s": saturation, "l": lightness}]</label><default></default></entry>
+    <entry name="recentEvents" type="String"><label>Event times used before, as JSON minutes after midnight, newest first</label><default></default></entry>
+    <entry name="ripple" type="Bool"><label>Moving a step also moves the steps before it</label><default>true</default></entry>
+    <entry name="offDays" type="String"><label>Weekdays that never need a wake-up schedule, as JSON (0 Sunday to 6 Saturday, the day of the event)</label><default></default></entry>
+    <entry name="nightOverride" type="String"><label>The one-off night switch, as JSON {"day": days since 1970, "off": true or false}. Empty: none.</label><default></default></entry>
+    <!-- Where version 1.1 kept its single schedule. Only read once, to carry it over. -->
+    <entry name="eventMinutes" type="Int"><default>450</default></entry>
+    <entry name="sleepHours" type="Int"><default>8</default></entry>
+    <entry name="title" type="String"><default>Pre-event Timeline</default></entry>
+    <entry name="eventLabel" type="String"><default>Start of Event</default></entry>
+    <entry name="steps" type="String"><default></default></entry>
+    <entry name="paletteIndex" type="Int"><default>4</default></entry>
+    <!-- The settings window writes these. -->
+    <entry name="use24h" type="Bool"><label>Show 24-hour times</label><default>false</default></entry>
+    <entry name="largePrint" type="Bool"><label>Larger, brighter small print on the card: notes, gaps, captions and AM/PM</label><default>false</default></entry>
+    <entry name="panelStyle" type="Int"><label>Panel icon layout: 0 moon and words, 1 moon and time, 2 big moon behind the time, 3 time only, 4 moon only, 5 bedtime over alarm, 6 time over countdown, 7 bed, alarm and event in a row, 8 sleep meter</label><default>1</default></entry>
+    <entry name="panelMoonScale" type="Int"><label>Moon size in the panel, as a percentage of the panel's thickness</label><default>80</default></entry>
+    <entry name="panelGap" type="Int"><label>Pixels between the moon and the text beside it. Below zero, the text moves over the moon (the moon is always drawn underneath).</label><default>5</default></entry>
+    <entry name="panelTextGap" type="Int"><label>Pixels between separate pieces of text in the panel</label><default>4</default></entry>
+    <entry name="panelTextOnMoon" type="Int"><label>Where text that sits on the moon is placed, as a percentage of the way down it</label><default>74</default></entry>
+    <entry name="panelMiddleClick" type="Bool"><label>Middle-click the panel icon to switch to the next schedule</label><default>true</default></entry>
+    <entry name="panelWheel" type="Bool"><label>Scroll over the panel icon to switch schedules</label><default>false</default></entry>
+    <entry name="eventButtonSteps" type="Int"><label>What the event time's buttons move by: 0 is 30 and 15 minutes, 1 is 15 and 5, 2 is 10 and 5, 3 is 5 and 1</label><default>0</default></entry>
+    <entry name="rowButtonSteps" type="Int"><label>What a step's buttons move by (same choices)</label><default>0</default></entry>
+    <entry name="liveSleepMode" type="Int"><label>When the sleep panel shows the sleep left right now: 0 never, 1 whenever under 8 hours are left, 2 only once the bedtime has passed</label><default>1</default></entry>
+    <entry name="panelContent" type="Int"><label>What the panel icon says: 0 whatever is next, 1 always the bedtime</label><default>0</default></entry>
+    <entry name="panelCountdown" type="Bool"><label>Before bedtime, show the time left instead of the clock time</label><default>false</default></entry>
+    <entry name="panelFontSize" type="Int"><label>Panel text size in pixels. 0 fits it to the panel.</label><default>0</default></entry>
+    <entry name="panelBold" type="Bool"><label>Bold panel text</label><default>true</default></entry>
+    <entry name="panelTint" type="Bool"><label>Colour the panel icon by how the night is going</label><default>true</default></entry>
+    <entry name="panelSystemFont" type="Bool"><label>Use the desktop's own font in the panel</label><default>false</default></entry>
+    <entry name="cardSize" type="Int"><label>The card's size: 0 fits the content by itself (two columns when one would need scrolling), 1 the size set by hand</label><default>0</default></entry>
+    <entry name="cardWidth" type="Int"><label>The card's width when set by hand, in pixels (360 to 1000; 680 or more shows two columns)</label><default>380</default></entry>
+    <entry name="cardHeight" type="Int"><label>The card's tallest height when set by hand, in pixels; it scrolls past that</label><default>860</default></entry>
+    <entry name="cardOnlyPopup" type="Bool"><label>Open the card in its own borderless window instead of Plasma's standard popup</label><default>true</default></entry>
+    <entry name="showStars" type="Bool"><label>Show a moving background inside the card (named for the stars, the first one)</label><default>true</default></entry>
+    <entry name="starStrength" type="Int"><label>How strong the background is, 5 to 100</label><default>35</default></entry>
+    <entry name="background" type="String"><label>Which background: stars, galaxy, lava, soap, ink, opal, bismuth, aurora, rain, ferro, pool, lamp, crystal, cymatics, kaleido, dunes, silk, marble, maple, agate, leaf, peacock or jelly</label><default>stars</default></entry>
+    <entry name="backgroundFlow" type="Int"><label>Which way and how fast the background drifts: -100 (up, fast) to 100 (down, fast), 0 still</label><default>0</default></entry>
+    <entry name="backgroundAngle" type="Int"><label>Turns the drift clockwise, 0 to 359 degrees (0: straight up and down)</label><default>0</default></entry>
+    <entry name="backgroundMotion" type="Int"><label>How fast the background's own effect plays, 0 (still) to 100 (50 is normal)</label><default>50</default></entry>
+    <entry name="textBoxes" type="Int"><label>How solid the dark boxes behind the card's words are, 0 (none) to 100</label><default>100</default></entry>
+    <entry name="sleepFolded" type="Bool"><label>Fold the When to Sleep box to one row</label><default>false</default></entry>
+    <entry name="lighting" type="Int"><label>How strong the lighting on buttons and bars is, 0 to 150 (60 is the standard look)</label><default>60</default></entry>
+    <entry name="cardShadow" type="Int"><label>How dark the shadow under the card is, 0 to 100</label><default>60</default></entry>
+    <entry name="cardGlow" type="Int"><label>How strong the coloured glow round the card is, 0 to 100</label><default>50</default></entry>
+    <entry name="cardShadowSize" type="Int"><label>How far the card's shadow reaches, in pixels</label><default>26</default></entry>
+    <entry name="panelMoonShadow" type="Int"><label>How dark the shadow under the panel's moon is, 0 to 100</label><default>45</default></entry>
+    <entry name="effects" type="Bool"><label>Lighting, shadows and the opening animation</label><default>true</default></entry>
+    <entry name="calendarFollow" type="Bool"><label>Take the event time from a calendar (on from the start: nothing happens until a link is pasted)</label><default>true</default></entry>
+    <entry name="calendarUrl" type="String"><label>The calendar's iCal (.ics) link, such as Google Calendar's "Secret address in iCal format"</label><default></default></entry>
+    <entry name="calendarMatch" type="String"><label>Only follow events whose title contains one of these words (comma between them). Empty: any timed event.</label><default></default></entry>
+    <entry name="calendarEarly" type="Int"><label>Minutes before the calendar's start to treat as the event time</label><default>0</default></entry>
+    <entry name="calendarLookahead" type="Int"><label>How many hours ahead to look for the next event, 1 to 24</label><default>24</default></entry>
+    <entry name="calendarEditOnce" type="Bool"><label>While following: changing the event time sets it for the next event only (true), or changes your own time used when the calendar has nothing (false)</label><default>true</default></entry>
+    <entry name="ownTime" type="String"><label>Your own time for the next event while following a calendar, as JSON {"at": ms, "min": minutes}. Empty: none.</label><default></default></entry>
+    <entry name="calendarMissing" type="Int"><label>When nothing is coming up: 0 use your own time, 1 a night off (no alarm)</label><default>0</default></entry>
+    <entry name="calendarUseTitle" type="Bool"><label>Name the event after the calendar event</label><default>true</default></entry>
+    <entry name="calendarRefreshMinutes" type="Int"><label>How often to read the calendar, in minutes</label><default>30</default></entry>
+    <entry name="calendarUpcoming" type="Int"><label>How many upcoming calendar events to list under the event time, 0 to 10 (0: none)</label><default>3</default></entry>
+    <entry name="calendarUpcomingDays" type="Int"><label>How many days ahead the upcoming list looks, 1 to 14</label><default>7</default></entry>
+    <entry name="calendarUpcomingAll" type="Bool"><label>List every event, not only the ones the name filter follows</label><default>false</default></entry>
+    <entry name="calendarSwitch" type="Bool"><label>Switch to a schedule chosen by the followed event's title</label><default>false</default></entry>
+    <entry name="calendarScheduleMap" type="String"><label>Which schedule each word in an event's title picks, one "word = schedule title" a line</label><default></default></entry>
+    <entry name="panelAlert" type="Int"><label>The panel icon's alert when the night needs attention: 0 none, 1 red, 2 a slow pulse, 3 red and pulsing</label><default>0</default></entry>
+    <entry name="panelAlertLead" type="Int"><label>Start the alert this many minutes before bedtime (0: at bedtime)</label><default>0</default></entry>
+    <entry name="panelAlertMorning" type="Bool"><label>Also alert in the morning once every step's time has passed and only the event is left</label><default>true</default></entry>
+    <entry name="notifyOn" type="Bool"><label>Desktop reminders for bedtime</label><default>false</default></entry>
+    <entry name="notifySoon" type="Int"><label>A "Sleep soon" reminder this many minutes before bedtime (0: none)</label><default>30</default></entry>
+    <entry name="notifyBedtime" type="Bool"><label>A reminder at bedtime</label><default>true</default></entry>
+    <entry name="notifyRepeat" type="Int"><label>After bedtime, remind again every this many minutes until the alarm (0: no repeats)</label><default>15</default></entry>
+    <entry name="notifySteps" type="Bool"><label>A reminder at each morning step after the alarm</label><default>false</default></entry>
+    <entry name="notifyUrgent" type="Bool"><label>Bedtime reminders stay on screen until dismissed</label><default>true</default></entry>
+    <entry name="autoUpdateCheck" type="Bool"><label>Look for a newer version once a day when the card opens</label><default>true</default></entry>
+    <!-- The updater writes these. -->
+    <entry name="lastUpdateCheck" type="String"><label>When the repo was last checked, in milliseconds since 1970</label><default></default></entry>
+    <entry name="latestSeenVersion" type="String"><label>The newest version the last check found</label><default></default></entry>
+  </group>
+</kcfg>

@@ -1,0 +1,115 @@
+/* The 3D phone that shows the browser version. The body is a real stack of layers in 3D, so it has a
+   true edge when it turns; it leans toward the headline, follows the pointer a little, and floats
+   slowly. The screen shows the card at a real phone's width, scaled to fit, with no scrollbar. */
+.dev3d { --rx: 4deg; --ry: -16deg; --w: 300px; position: relative; justify-self: center; width: var(--w); aspect-ratio: 71.5 / 146.7;
+  perspective: 1600px; margin: 18px auto 34px; }
+@media (max-width: 819px) { .dev3d { --w: min(270px, 74vw); --ry: -9deg; --rx: 3deg; } }
+.dev3d-float { position: absolute; inset: 0; transform-style: preserve-3d; animation: d3Float 7s ease-in-out infinite; }
+@keyframes d3Float { 50% { transform: translateY(-8px); } }
+.dev3d-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+/* The edge: thin slabs behind the front, darker as they go back */
+.dev3d-edge { position: absolute; inset: 0; border-radius: 15% / 7.3%; background: linear-gradient(90deg, #2c3166, #141734 40%, #0d0f24 60%, #343a78);
+  transform: translateZ(calc(var(--z) * -1px)); }
+.dev3d-body { position: absolute; inset: 0; border-radius: 15% / 7.3%; padding: 4.2%; transform: translateZ(0);
+  background: linear-gradient(150deg, #3a428c 0%, #1b1f4a 22%, #0f1230 55%, #1d2252 85%, #4a53a8 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(184,194,255,.45), inset 0 0 0 4px #090b1c, inset 0 2px 1px rgba(255,255,255,.25); }
+.dev3d-screen { position: relative; width: 100%; height: 100%; border-radius: 11.5% / 5.4%; overflow: hidden; background: #06060f;
+  box-shadow: 0 0 0 1px #000; }
+.dev3d-screen iframe { position: absolute; top: 0; left: 0; width: 390px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.dev3d-island { position: absolute; top: 2.4%; left: 50%; width: 31%; height: 3.6%; transform: translateX(-50%); border-radius: 999px; background: #000; z-index: 3;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.dev3d-island::after { content: ""; position: absolute; right: 12%; top: 28%; height: 44%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b4a8a, #0a0c1a 60%); }
+.dev3d-glare { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 22%, transparent 38%),
+              linear-gradient(180deg, transparent 70%, rgba(6,6,15,.9)); }
+.dev3d-key { position: absolute; width: 1.6%; border-radius: 2px; background: linear-gradient(90deg, #4a53a8, #1b1f4a); transform: translateZ(-4px); }
+.dev3d-key.k1 { left: -1.2%; top: 17%; height: 4%; } .dev3d-key.k2 { left: -1.2%; top: 24%; height: 8%; } .dev3d-key.k3 { left: -1.2%; top: 34%; height: 8%; }
+.dev3d-key.k4 { right: -1.2%; top: 27%; height: 12%; }
+.dev3d-shadow { position: absolute; left: 6%; right: 6%; bottom: -7%; height: 7%; border-radius: 50%; filter: blur(14px);
+  background: radial-gradient(closest-side, rgba(0,0,0,.75), transparent); animation: d3Shadow 7s ease-in-out infinite; }
+@keyframes d3Shadow { 50% { transform: scale(.92); opacity: .75; } }
+.dev3d-glow { position: absolute; inset: -12%; z-index: -1; border-radius: 40%; filter: blur(40px); opacity: .45;
+  background: radial-gradient(closest-side, rgba(143,156,240,.45), transparent); }
+/* Finishes (Y8) */
+.dev3d.fin-steel .dev3d-body { background: linear-gradient(150deg, #8b90a0 0%, #3c3f4a 22%, #23252c 55%, #3a3d47 85%, #a3a8b8 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4), inset 0 0 0 4px #0b0b0e, inset 0 2px 1px rgba(255,255,255,.35); }
+.dev3d.fin-steel .dev3d-edge { background: linear-gradient(90deg, #5d616e, #26282f 40%, #1b1c22 60%, #6c7180); }
+.dev3d.fin-steel .dev3d-key { background: linear-gradient(90deg, #8b90a0, #3c3f4a); }
+.dev3d.fin-glass .dev3d-body { background: linear-gradient(150deg, rgba(220,226,255,.34), rgba(143,156,240,.10) 30%, rgba(30,36,90,.35) 70%, rgba(220,226,255,.28));
+  backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 0 4px rgba(6,6,15,.85), inset 0 2px 2px rgba(255,255,255,.5); }
+.dev3d.fin-glass .dev3d-edge { background: linear-gradient(90deg, rgba(200,208,255,.35), rgba(60,70,150,.25)); }
+@media (prefers-reduced-motion: reduce) { .dev3d-float, .dev3d-shadow { animation: none; } .dev3d-tilt { transition: none; } }
+
+/* The invitation (Y9): floats in front of the screen, near its bottom */
+.dev3d-cta { position: absolute; left: 50%; bottom: 8%; z-index: 4; transform: translateX(-50%) translateZ(46px); display: inline-flex; align-items: center; gap: 9px;
+  min-height: 46px; padding: 0 22px; border-radius: 999px; white-space: nowrap; text-decoration: none; font: 600 16px "Outfit", var(--body); color: var(--text);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1.2), box-shadow .35s, background-color .35s; isolation: isolate; }
+.dev3d-cta:hover { color: #fff; transform: translateX(-50%) translateZ(80px) scale(1.09); }
+.dev3d-cta:active { transform: translateX(-50%) translateZ(40px) scale(.98); }
+.dev3d-cta:focus-visible { outline: 3px solid var(--moon); outline-offset: 4px; }
+.dev3d-cta .ar { width: 16px; height: 16px; transition: transform .35s; }
+.dev3d-cta:hover .ar { transform: translateX(5px); }
+/* K Glass, breathing */
+.cta-K { background: rgba(255,255,255,.14); backdrop-filter: blur(14px) saturate(140%); border: 1px solid rgba(255,255,255,.45);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); }
+.cta-K::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; box-shadow: 0 0 0 0 rgba(196,205,255,.45); animation: kBreathe 3.6s ease-in-out infinite; }
+@keyframes kBreathe { 50% { box-shadow: 0 0 22px 6px rgba(196,205,255,.28); } }
+/* L Gold with a sheen */
+.cta-L { color: #0b0e2a; background: linear-gradient(180deg, #ffe9a8, #f2d16c); overflow: hidden; box-shadow: 0 12px 30px rgba(245,217,122,.28), inset 0 1px 0 rgba(255,255,255,.7); font-weight: 700; }
+.cta-L:hover { color: #0b0e2a; }
+.cta-L::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-18deg); animation: lSheen 5.5s ease-in-out infinite 1.2s; }
+@keyframes lSheen { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+/* M Orbit ring: a point of light with a tail travels the pill's edge at an even pace. hero.js draws the ring
+   (an SVG outline the size of the button), so it moves in every browser. */
+.cta-M { background: rgba(8,10,28,.82); border: 0; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
+.dev3d-cta .orbit { display: none; }
+.cta-M .orbit { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cta-M .orbit rect { fill: none; stroke-linecap: round; animation: 4.5s linear infinite; }
+.cta-M .orbit rect.o-tail { stroke: #8f9cf0; stroke-opacity: .4; stroke-width: 1.5; stroke-dasharray: 34 66; stroke-dashoffset: 30; animation-name: mOrbitTail; }
+.cta-M .orbit rect.o-mid { stroke: #f5d97a; stroke-opacity: .85; stroke-width: 1.5; stroke-dasharray: 14 86; stroke-dashoffset: 10; animation-name: mOrbitMid; }
+.cta-M .orbit rect.o-head { stroke: #fff; stroke-width: 2; stroke-dasharray: 4 96; stroke-dashoffset: 0; animation-name: mOrbitHead; filter: drop-shadow(0 0 3px #f5d97a) drop-shadow(0 0 7px rgba(245,217,122,.7)); }
+@keyframes mOrbitTail { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -70; } }
+@keyframes mOrbitMid { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
+@keyframes mOrbitHead { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+/* N Ripples */
+.cta-N { background: rgba(143,156,240,.92); color: #0b0e2a; font-weight: 700; box-shadow: 0 10px 28px rgba(143,156,240,.35); }
+.cta-N:hover { color: #0b0e2a; }
+.cta-N::before, .cta-N::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; border: 1.5px solid rgba(196,205,255,.7);
+  animation: nRipple 3.2s cubic-bezier(.2,.6,.3,1) infinite; }
+.cta-N::after { animation-delay: 1.6s; }
+@keyframes nRipple { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(1.45, 1.9); opacity: 0; } }
+/* O Moonrise */
+.cta-O { background: linear-gradient(180deg, rgba(20,24,60,.92), rgba(8,10,28,.92)); border: 1px solid rgba(245,217,122,.55); box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 20px rgba(245,217,122,.12); }
+.cta-O .mn { position: relative; width: 18px; height: 18px; color: var(--moon); transition: transform .5s cubic-bezier(.2,.8,.2,1.3), filter .5s; animation: oGlint 4s ease-in-out infinite; }
+.cta-O:hover .mn { transform: translateY(-3px) rotate(-14deg); filter: drop-shadow(0 0 6px rgba(245,217,122,.8)); }
+@keyframes oGlint { 50% { filter: drop-shadow(0 0 4px rgba(245,217,122,.55)); } }
+@media (prefers-reduced-motion: reduce) { .cta-K::before, .cta-L::after, .cta-M .orbit rect, .cta-N::before, .cta-N::after, .cta-O .mn { animation: none; } .cta-N::before, .cta-N::after { opacity: 0; } }
+
+/* The phone is a picture to look at and a button to press: dragging the mouse across it never highlights it. */
+.dev3d, .dev3d * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* The phone answers the pointer in three steps (hero.js sets data-near): 1 nearby, 2 over the phone, 3 over the
+   invitation. Each step is a little more than the last, and all of it eases in and out. */
+.dev3d-glow { transition: opacity .6s ease, transform .6s ease; }
+.dev3d-glare { background-position: var(--gx, 50%) 0, 0 0; background-repeat: no-repeat; background-size: 130% 100%, 100% 100%; transition: opacity .5s ease; }
+.dev3d-cta .ar { transition: transform .45s cubic-bezier(.2,.8,.2,1.2); }
+.cta-M::after { content: ""; position: absolute; inset: -10px; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(245,217,122,.34), rgba(143,156,240,.16) 60%, transparent); filter: blur(10px); transition: opacity .5s ease, transform .5s ease; }
+.dev3d[data-near="1"] .dev3d-glow { opacity: .6; }
+.dev3d[data-near="1"] .dev3d-cta { transform: translateX(-50%) translateZ(56px) scale(1.025); }
+.dev3d[data-near="1"] .cta-M::after { opacity: .45; }
+.dev3d[data-near="1"] .dev3d-cta .ar { transform: translateX(2px); }
+.dev3d[data-near="2"] .dev3d-glow, .dev3d[data-near="3"] .dev3d-glow { opacity: .85; transform: scale(1.06); }
+.dev3d[data-near="2"] .dev3d-cta { transform: translateX(-50%) translateZ(66px) scale(1.055); box-shadow: 0 14px 36px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.2); }
+.dev3d[data-near="2"] .cta-M::after { opacity: .8; animation: ctaHalo 2.6s ease-in-out infinite; }
+.dev3d[data-near="2"] .dev3d-cta .ar { animation: ctaArrow 1.5s ease-in-out infinite; }
+.dev3d[data-near="2"] .cta-M .o-mid, .dev3d[data-near="3"] .cta-M .o-mid { stroke-opacity: 1; }
+.dev3d[data-near="2"] .cta-M .o-tail, .dev3d[data-near="3"] .cta-M .o-tail { stroke-opacity: .65; }
+.dev3d[data-near="3"] .dev3d-cta { background-color: rgba(24,22,46,.92); box-shadow: 0 16px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(245,217,122,.5), 0 0 26px rgba(245,217,122,.28); }
+.dev3d[data-near="3"] .cta-M::after { opacity: 1; transform: scale(1.12); animation: ctaHalo 1.8s ease-in-out infinite; }
+.dev3d[data-near="3"] .cta-M .o-head { stroke-width: 2.6; }
+@keyframes ctaHalo { 50% { opacity: .55; } }
+@keyframes ctaArrow { 50% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .cta-M::after, .dev3d-cta .ar { animation: none !important; } }

@@ -1,0 +1,137 @@
+/* The download page: phone first and large, for people who'll only try it if it's easy.
+   Builds on site.css; only this page loads it, so the iPhone page keeps its own look. */
+.home { max-width: 720px; padding: 20px 14px 56px; font-size: 18px; }
+.home .lede { font-size: 19px; line-height: 1.5; color: var(--label); margin-bottom: 18px; }
+.home h1 { font-size: clamp(36px, 10vw, 56px); }
+.home h2 { font-size: clamp(25px, 7vw, 30px); margin: 4px 0 8px; }
+.home h3 { font-size: 20px; margin: 22px 0 8px; color: var(--text); }
+.home .box { padding: 20px 18px 22px; margin-bottom: 18px; }
+.home .box:hover { transform: none; box-shadow: none; }
+.home .box p { font-size: 18px; line-height: 1.5; color: var(--label); margin: 6px 0 14px; }
+.home .box .tag { font-size: 13px; padding: 3px 10px; top: 18px; right: 16px; }
+.home .icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--accent);
+  background: linear-gradient(160deg, rgba(143,156,240,.20), rgba(143,156,240,.06)); border: 1px solid rgba(143,156,240,.32); margin-bottom: 4px; }
+.home .icon .ic { width: 30px; height: 30px; }
+.home .box.yours .icon { color: var(--moon); background: linear-gradient(160deg, rgba(245,217,122,.20), rgba(245,217,122,.05)); border-color: rgba(245,217,122,.4); }
+.ic { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -0.18em; }
+.devices a .ic { width: 18px; height: 18px; color: var(--accent); }
+h1 .ic-h1 { width: .82em; height: .82em; vertical-align: -0.06em; margin-right: .05em; }
+.home .small { font-size: 15px; color: var(--caption); line-height: 1.5; }
+.home .btn.big { width: 100%; justify-content: center; min-height: 58px; font-size: 19px; border-radius: 14px; padding: 12px 18px; }
+@media (min-width: 640px) { .home .btn.big { width: auto; min-width: 280px; } }
+.home .btn.big + .btn.big { margin-top: 10px; }
+.home .btn[aria-disabled="true"] { opacity: .7; background: #1a1f45; border-color: var(--line); color: var(--label); }
+.home code { font-size: 15px; }
+.home pre.code { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.yours-label { font: 500 14px var(--mono); color: var(--moon); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.home .box.yours { border-color: var(--moon); box-shadow: 0 0 0 1px var(--moon) inset; }
+
+/* Other devices: big links that jump to each box */
+.devices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.devices a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text); text-decoration: none; font: 600 17px "Outfit", var(--body); }
+.devices a:hover { border-color: var(--accent); }
+.devices-label { font: 500 14px var(--mono); color: var(--caption); margin: 0 0 8px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Numbered steps, large */
+.home ol.steps > li { padding: 14px 0 14px 50px; font-size: 18px; line-height: 1.5; color: var(--label); }
+.home ol.steps > li::before { width: 34px; height: 34px; font-size: 16px; top: 13px; }
+.home ol.steps > li b { color: var(--text); }
+.home ol.steps > li .btn { margin-top: 10px; }
+.home ol.steps.preview > li { padding: 10px 0 10px 50px; }
+.home ol.steps.preview > li::before { top: 8px; background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.key { display: inline-block; min-width: 1.6em; text-align: center; border: 1px solid var(--line); border-radius: 7px; padding: 0 6px; background: #0b0f2a; color: var(--text); font-weight: 700; }
+
+/* Linux: the install steps fold away until wanted */
+.home details { margin-top: 14px; border-top: 1px solid var(--line); }
+.home summary { cursor: pointer; min-height: 52px; display: flex; align-items: center; font: 600 18px "Outfit", var(--body); color: var(--accent); list-style: none; }
+.home summary::-webkit-details-marker { display: none; }
+.home summary::before { content: "▸"; margin-right: 10px; transition: transform .15s; }
+.home details[open] summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .home summary::before { transition: none; } }
+.home footer { font-size: 15px; color: var(--caption); }
+.home ol.steps + .btn.big { margin-top: 16px; }
+
+/* Each device folds to one row: icon, name, status and one line on what it is. Tap to open the full steps. */
+.home .opt { padding: 0; margin-bottom: 10px; overflow: hidden; transition: border-color .15s, background-color .15s; }
+.home .opt > summary { display: grid; grid-template-columns: 48px minmax(0, 1fr) 24px; align-items: center; gap: 14px;
+  min-height: 0; padding: 14px 16px; cursor: pointer; list-style: none; font: inherit; color: inherit; }
+.home .opt > summary::before { content: none; }
+.home .opt > summary::-webkit-details-marker { display: none; }
+.home .opt > summary:hover { background: rgba(143,156,240,.06); }
+.home .opt > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: inherit; }
+.home .opt .icon { width: 48px; height: 48px; border-radius: 14px; margin: 0; }
+.home .opt .icon .ic { width: 26px; height: 26px; }
+.home .opt .tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.home .opt h2 { font-size: 21px; margin: 0; line-height: 1.2; }
+.home .opt .tl .tag { position: static; font-size: 11.5px; padding: 2px 9px; white-space: nowrap; }
+.home .opt p.sub { margin: 3px 0 0; font-size: 15px; line-height: 1.35; color: var(--caption); }
+.home .opt .yours-label { font-size: 12px; margin-bottom: 2px; }
+.home .opt .chev { width: 22px; height: 22px; color: var(--caption); transition: transform .2s ease, color .15s; justify-self: end; }
+.home .opt[open] .chev { transform: rotate(90deg); color: var(--accent); }
+.home .opt[open] > summary { border-bottom: 1px solid var(--line); }
+.home .opt > .body { padding: 6px 18px 22px; }
+.home .opt[open] > .body { animation: optIn .22s ease; }
+@keyframes optIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.home .opt > .body > p:first-child { margin-top: 12px; }
+.home .opt > .body > h3:first-of-type { margin-top: 18px; }
+@media (min-width: 640px) { .home .opt > summary { padding: 16px 20px; } .home .opt > .body { padding: 6px 22px 24px 82px; } .home .opt h2 { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { .home .opt .chev, .home .opt { transition: none; } .home .opt[open] > .body { animation: none; } }
+/* The fold inside a box (Linux's install steps) uses a drawn chevron too */
+.home details:not(.opt) > summary::before { content: ""; width: 8px; height: 8px; margin: 0 14px 0 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); }
+.home details:not(.opt)[open] > summary::before { transform: rotate(45deg); }
+
+/* Layout C (his pick, Dec 10 2026): headline and button beside a phone showing the real card. Only the
+   button under the preview opens the browser version; the preview itself takes no clicks. */
+.perks { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 14px 0 0; font: 500 14px var(--mono); color: var(--label); }
+.perks li { display: inline-flex; align-items: center; gap: 6px; }
+.perks li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--alarm); }
+.fine { font-size: 15px; color: var(--caption); line-height: 1.5; margin: 12px 0 0; }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 0 28px; border-radius: 16px;
+  font: 700 20px "Outfit", var(--body); color: #0b0e2a; text-decoration: none; background: linear-gradient(180deg, #ffe7a3, #f5d97a);
+  box-shadow: 0 10px 30px rgba(245,217,122,.18), inset 0 1px 0 rgba(255,255,255,.6); }
+.cta { position: relative; overflow: hidden; isolation: isolate; transition: transform .3s cubic-bezier(.2,.8,.2,1.2), box-shadow .3s; }
+.cta:hover { color: #0b0e2a; background: linear-gradient(180deg, #fff3cc, #f9e08f); transform: translateY(-2px); box-shadow: 0 16px 38px rgba(245,217,122,.32), inset 0 1px 0 rgba(255,255,255,.7); }
+.cta:active { transform: translateY(0) scale(.985); }
+.cta svg { transition: transform .3s cubic-bezier(.2,.8,.2,1.2); }
+.cta:hover svg { transform: translateX(4px); }
+/* A slow sheen crosses the button now and then, and its glow breathes: the eye is drawn without a word. */
+.cta::after { content: ""; position: absolute; top: 0; bottom: 0; left: -50%; width: 34%; z-index: 1; pointer-events: none; transform: skewX(-18deg);
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); animation: ctaSheen 6s ease-in-out infinite 1.6s; }
+@keyframes ctaSheen { 0%, 72% { left: -50%; } 100% { left: 130%; } }
+.cta { animation: ctaBreathe 4.5s ease-in-out infinite; }
+@keyframes ctaBreathe { 50% { box-shadow: 0 12px 40px rgba(245,217,122,.30), inset 0 1px 0 rgba(255,255,255,.6); } }
+.cta:hover { animation: none; }
+/* The top of the page arrives in order: name, title, line, button, then the phone. */
+.hero-copy > * { animation: heroIn .7s cubic-bezier(.2,.7,.2,1) both; }
+.hero-copy > :nth-child(2) { animation-delay: .08s; } .hero-copy > :nth-child(3) { animation-delay: .16s; }
+.hero-copy > :nth-child(4) { animation-delay: .26s; } .hero-copy > :nth-child(5) { animation-delay: .34s; }
+.hero-copy > a.cta { animation: heroIn .7s cubic-bezier(.2,.7,.2,1) .26s both, ctaBreathe 4.5s ease-in-out 1.2s infinite; }
+.dev3d { animation: heroIn 1s cubic-bezier(.2,.7,.2,1) .3s both; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(14px); } }
+.brand { display: inline-flex; align-items: center; gap: 9px; font: 600 16px "Outfit", var(--body); color: var(--text); margin-bottom: 4px; }
+.brand-tile { width: 28px; height: 28px; border-radius: 7px; box-shadow: 0 0 0 1px rgba(143,156,240,.35); }
+@media (prefers-reduced-motion: reduce) { .cta, .cta::after, .hero-copy > *, .hero-copy > a.cta, .dev3d { animation: none; } .cta, .cta svg { transition: none; } .cta::after { display: none; } }
+.cta:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.cta svg { width: 22px; height: 22px; }
+@media (max-width: 640px) { .cta { width: 100%; } }
+.sect { font: 500 14px var(--mono); color: var(--caption); letter-spacing: .06em; text-transform: uppercase; margin: 34px 0 10px; }
+.sect.big { font: 700 24px "Outfit", var(--body); letter-spacing: 0; text-transform: none; color: var(--text); margin: 38px 0 4px; }
+.sect-sub { font-size: 16px; color: var(--caption); margin: 0 0 14px; }
+.noapp { font-size: 16px; color: var(--label); line-height: 1.5; border-left: 3px solid var(--moon); padding: 4px 0 4px 14px; margin: 0 0 16px; }
+
+/* C: split hero with a card preview */
+.hC { display: grid; gap: 22px; align-items: center; padding: 10px 0 4px; }
+@media (min-width: 820px) { .home.wide { max-width: 1080px; } .hC { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; } }
+.hC h1 { font-size: clamp(38px, 9vw, 60px); }
+.phone { position: relative; justify-self: center; width: min(360px, 100%); aspect-ratio: 9 / 16.5; border-radius: 42px; padding: 12px;
+  background: linear-gradient(160deg, #2a3170, #0c1030); box-shadow: 0 30px 70px rgba(0,0,0,.5), 0 0 0 1px rgba(143,156,240,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+.phone .scr { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #06060f; }
+.phone iframe { position: absolute; top: 0; left: 0; width: 125%; height: 125%; border: 0; transform: scale(.8); transform-origin: 0 0; pointer-events: none; }
+.phone a.tap { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; min-height: 44px;
+  font: 600 15px "Outfit", var(--body); color: var(--text); text-decoration: none; white-space: nowrap; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 0 18px; background: rgba(6,6,15,.72); backdrop-filter: blur(6px); }
+.phone a.tap:hover { border-color: var(--moon); color: var(--moon); }
+.phone .scr::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 62%, rgba(6,6,15,.85)); }
+.phone a.tap:focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
+@media (max-width: 819px) { .phone { width: min(300px, 86%); } }
+

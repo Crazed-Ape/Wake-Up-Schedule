@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.plasmoid
+# ...except the download site's copy, which tools/build_docs.py makes and the page links to.
+!docs/downloads/wake-up-schedule.plasmoid
+.directory
+
+# Windows app builds (windows/README.md)
+/build/
+/dist/
+/out/
+/selftest/

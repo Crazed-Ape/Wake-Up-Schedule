@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "io.github.crazedape.wakeup",
+        "Name": "Wake-Up Schedule",
+        "Description": "Works back from an event time: when to be asleep, when the alarm rings, and each step until you're out the door.",
+        "Icon": "weather-clear-night",
+        "Category": "Date and Time",
+        "Version": "1.13.0",
+        "Website": "https://github.com/Crazed-Ape/Wake-Up-Schedule",
+        "License": "GPL-3.0-or-later"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

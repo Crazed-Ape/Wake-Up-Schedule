@@ -1,0 +1,79 @@
+/* Wake-Up Schedule's pages: the same night-sky look as the widget's card. */
+@font-face { font-family: "Outfit"; src: url("fonts/Outfit.ttf"); font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("fonts/DMMono-Regular.ttf"); font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("fonts/DMMono-Medium.ttf"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf"); font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("fonts/Poppins-Bold.ttf"); font-weight: 700; font-display: swap; }
+
+:root {
+  --page: #06060f; --card: #101433; --card2: #141a40; --line: #222a5c; --bar: #2434a4;
+  --text: #f0f0f8; --label: #c4cde0; --caption: #9ca3af; --dim: #6e7a90;
+  --accent: #8f9cf0; --soft: #7c86c6; --alarm: #6ee7b7; --moon: #f5d97a; --warn: #fbbf24;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; min-height: 100%; background: radial-gradient(1200px 700px at 50% -10%, #17205a 0%, #0a0d26 45%, var(--page) 100%) no-repeat, var(--page); }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); font: 16px/1.55 var(--body);
+  background: transparent; /* the sky is on html, so the stars' canvas can sit between them */
+}
+/* Stars: drawn once by stars.js into a fixed canvas behind everything. */
+#stars { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
+a { color: var(--accent); }
+a:hover { color: var(--text); }
+main { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--soft); }
+h1 { font: 700 clamp(34px, 7vw, 54px)/1.05 "Poppins", var(--body); margin: 6px 0 10px; letter-spacing: -.01em; }
+h2 { font: 600 22px/1.25 "Outfit", var(--body); margin: 0 0 6px; }
+h3 { font: 600 17px/1.3 "Outfit", var(--body); margin: 18px 0 6px; }
+.lede { color: var(--label); max-width: 640px; margin: 0 0 22px; }
+.moon { color: var(--moon); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.box {
+  background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line);
+  border-radius: 20px; padding: 20px; position: relative; transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.box:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+@media (prefers-reduced-motion: reduce) { .box { transition: none; } .box:hover { transform: none; } }
+.box.yours { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.box .tag { position: absolute; top: 16px; right: 16px; font: 500 11px var(--mono); color: var(--alarm); border: 1px solid currentColor; border-radius: 999px; padding: 2px 8px; }
+.box .tag.later { color: var(--caption); }
+.box p { color: var(--label); margin: 6px 0 14px; font-size: 16px; }
+ol.mini { color: var(--label); margin: 14px 0 0; padding-left: 22px; font-size: 16px; }
+ol.mini li { margin: 0 0 8px; }
+ol.mini b { color: var(--text); }
+.icon { font-size: 30px; line-height: 1; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+  font: 600 15px "Outfit", var(--body); color: #fff; background: var(--bar); border: 1px solid #5a6ce2;
+  padding: 11px 18px; border-radius: 12px; min-height: 44px;
+}
+.btn:hover { background: #2e40c0; color: #fff; }
+.btn.ghost { background: transparent; color: var(--accent); border-color: var(--line); }
+.btn.ghost:hover { color: var(--text); border-color: var(--accent); }
+.btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.small { font-size: 14px; color: var(--caption); }
+.mono { font-family: var(--mono); }
+code, .code {
+  font: 13px var(--mono); background: #0b0f2a; border: 1px solid var(--line); border-radius: 8px; padding: 1px 6px; color: var(--label);
+}
+pre.code { display: block; padding: 12px 14px; overflow-x: auto; white-space: pre; margin: 8px 0; }
+.copyrow { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.copyrow pre { flex: 1 1 240px; margin: 0; }
+ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding: 14px 0 14px 46px; border-bottom: 1px solid var(--line); }
+ol.steps > li::before {
+  content: counter(s); position: absolute; left: 0; top: 14px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font: 500 14px var(--mono); background: var(--bar); color: #fff;
+}
+ol.steps > li b { font-family: "Outfit", var(--body); font-weight: 600; }
+.note { border-left: 3px solid var(--warn); padding: 8px 12px; background: rgba(251,191,36,.06); border-radius: 0 10px 10px 0; color: var(--label); font-size: 14px; }
+footer { margin-top: 40px; color: var(--dim); font-size: 13px; text-align: center; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 999px;
+  border: 1px solid rgba(143,156,240,.45); background: rgba(143,156,240,.12); color: var(--text);
+  font: 600 15px "Outfit", var(--body); text-decoration: none; transition: background-color .15s, border-color .15s; }
+.back:hover { background: rgba(143,156,240,.22); border-color: var(--accent); }
+.back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.back .back-ic { width: 18px; height: 18px; color: var(--accent); flex: none; }
+@media (prefers-reduced-motion: reduce) { .back { transition: none; } }

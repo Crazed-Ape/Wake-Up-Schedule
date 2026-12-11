@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wake-Up">
+<title>Wake-Up Schedule · In your browser</title>
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="card.css">
+<style>html,body{overflow:hidden!important;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.trymain{max-width:none!important;padding:44px 8px 0!important}.after{display:none!important}body{background:transparent!important} .hint{display:none!important} main,.wrap{padding-top:0!important;margin-top:0!important} body{-webkit-user-select:none;user-select:none} input,textarea,select{-webkit-user-select:text;user-select:text}
+/* The time editor, without taking the keyboard: a sheet pinned to the bottom with the page dimmed behind it. */
+.sheet[open]{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;z-index:60;box-shadow:0 0 0 200vmax rgba(3,4,14,.72)}
+/* The fingertip of the self-playing demo (demo.js). */
+.demo-touch{position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;z-index:99;pointer-events:none;opacity:0;
+ background:radial-gradient(circle,rgba(255,255,255,.5) 0%,rgba(255,255,255,.2) 55%,rgba(255,255,255,0) 72%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 2px 10px rgba(0,0,0,.35);
+ transform:translate3d(var(--x,0),var(--y,0),0) scale(1.3);transition:opacity .28s ease,transform .22s ease}
+.demo-touch.on{opacity:.85;transform:translate3d(var(--x,0),var(--y,0),0) scale(1)}
+.demo-touch.glide{transition:opacity .28s ease,transform var(--t,.5s) cubic-bezier(.3,.1,.3,1)}
+.demo-touch.press{transform:translate3d(var(--x,0),var(--y,0),0) scale(.78);opacity:1}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20.6 14.6A8.7 8.7 0 1 1 9.4 3.4a7 7 0 0 0 11.2 11.2Z"/></symbol></defs></svg>
+<main class="trymain">
+  <div id="hint" class="hint" hidden>
+    <p><b>Start here:</b> tap the big time and set when you need to be somewhere. Bedtime, the alarm and every step follow from it.</p>
+    <button type="button" class="hintx" id="hintx" aria-label="Hide this tip">✕</button>
+  </div>
+  <div id="card" class="card">
+    <p class="loading">Loading… If this stays empty, a browser extension may be blocking this page's scripts.</p>
+  </div>
+  <p class="after">Tap any time to change it. The full versions add a panel or Lock Screen widget, alarms, reminders and calendar following: <a href="../">get one</a>.</p>
+</main>
+
+<!-- The time editor: one sheet for every time on the card. app.js fills it. -->
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"></dialog>
+
+<script src="../stars.js"></script>
+<script src="timeline.js"></script>
+<script src="backgrounds.js"></script>
+<script src="backdrop.js"></script>
+<script>window.WAKE_UP_PREVIEW = true;</script>
+<script src="app.js"></script>
+<script src="demo.js"></script>
+<script>
+  // Works without a connection once opened, and can be installed from the browser (served pages only).
+</script>
+</body>
+</html>
