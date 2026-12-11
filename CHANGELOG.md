@@ -30,6 +30,7 @@
 16. **The site calls the web page "the browser version"** and marks it as a page that opens in your browser, drawn icons replace the emoji, and a still night sky with a few slow twinkles sits behind every page.
 17. **The browser version has the see-through, foldable When to Sleep box and the Text boxes slider** too, a palette icon on its colour button, and a pill-shaped way back to the downloads.
 18. **The phone on the front page is alive.** Its screen plays the card by itself, the way a sleepy person would use it: slow scrolling with pauses, and now and then a tap on a time, a colour, a background or the sleep box. It leans toward the pointer, and the invitation in front of it wakes up as the pointer comes near, more over the phone and most over the invitation itself. The light circling the invitation now moves in every browser. With less motion asked for, all of it holds still.
+19. **The phone on the front page has twin lights, a reflection and a bigger target.** Two soft lights, one gold and one blue, follow each other round its invitation; the invitation and the pointer are faintly reflected in the glass; a click anywhere on the phone opens the browser version; and the card now fills the phone's screen from the very top.
 
 ## 1.13.0
 
