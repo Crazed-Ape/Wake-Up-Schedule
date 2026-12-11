@@ -68,24 +68,30 @@
 .cta-M { background: radial-gradient(130% 170% at 50% -10%, rgba(52,60,140,.92), rgba(8,10,28,.94) 70%); border: 0;
   box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(143,156,240,.25); }
 .dev3d-cta .orbit { display: none; }
-.cta-M .orbit { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.cta-M .orbit rect { fill: none; stroke: none; stroke-linecap: round; animation: 4.5s linear infinite; }
-.cta-M .orbit rect.o-glow { stroke: #f5d97a; stroke-opacity: .5; stroke-width: 7; stroke-dasharray: 8 92; stroke-dashoffset: 4; animation-name: orb4; }
-.cta-M .orbit rect.o-tail { stroke: #f5d97a; stroke-opacity: .34; stroke-width: 1.8; stroke-dasharray: 24 76; stroke-dashoffset: 20; animation-name: orb20; }
-.cta-M .orbit rect.o-mid { stroke: #f8e3a0; stroke-opacity: .62; stroke-width: 2; stroke-dasharray: 11 89; stroke-dashoffset: 8; animation-name: orb8; }
-.cta-M .orbit rect.o-head { stroke: #fff6d6; stroke-width: 2.5; stroke-dasharray: 3.5 96.5; stroke-dashoffset: 0; animation-name: orb0; }
-.cta-M .orbit rect.o-glow2 { stroke: #8f9cf0; stroke-opacity: .55; stroke-width: 7; stroke-dasharray: 8 92; stroke-dashoffset: 54; animation-name: orb54; }
-.cta-M .orbit rect.o-tail2 { stroke: #8f9cf0; stroke-opacity: .4; stroke-width: 1.8; stroke-dasharray: 24 76; stroke-dashoffset: 70; animation-name: orb70; }
-.cta-M .orbit rect.o-mid2 { stroke: #b9c2ff; stroke-opacity: .66; stroke-width: 2; stroke-dasharray: 11 89; stroke-dashoffset: 58; animation-name: orb58; }
-.cta-M .orbit rect.o-head2 { stroke: #eef0ff; stroke-width: 2.5; stroke-dasharray: 3.5 96.5; stroke-dashoffset: 50; animation-name: orb50; }
+.cta-M .orbit { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: .42; transition: opacity .6s ease; }
+/* Two lights circle the button, one lap in 10 seconds while the pointer is away (hero.js quickens them as it
+   comes closer). Each light is five soft layers, so it fades along a long tail instead of ending in a hard shape. */
+.cta-M .orbit rect { fill: none; stroke: none; stroke-linecap: round; animation: 10s linear infinite; transition: stroke-opacity .6s ease, stroke-width .6s ease; }
+.cta-M .orbit rect.o-glow { stroke: #f5d97a; stroke-opacity: .4; stroke-width: 8; stroke-dasharray: 10 90; stroke-dashoffset: 5; animation-name: orb5; }
+.cta-M .orbit rect.o-far { stroke: #f5d97a; stroke-opacity: .15; stroke-width: 1.6; stroke-dasharray: 46 54; stroke-dashoffset: 43; animation-name: orb43; }
+.cta-M .orbit rect.o-tail { stroke: #f5d97a; stroke-opacity: .26; stroke-width: 1.8; stroke-dasharray: 30 70; stroke-dashoffset: 27; animation-name: orb27; }
+.cta-M .orbit rect.o-mid { stroke: #f8e3a0; stroke-opacity: .48; stroke-width: 2; stroke-dasharray: 14 86; stroke-dashoffset: 11; animation-name: orb11; }
+.cta-M .orbit rect.o-head { stroke: #fff6d6; stroke-opacity: .9; stroke-width: 2.3; stroke-dasharray: 2.8 97.2; stroke-dashoffset: 0; animation-name: orb0; }
+.cta-M .orbit rect.o-glow2 { stroke: #8f9cf0; stroke-opacity: .45; stroke-width: 8; stroke-dasharray: 10 90; stroke-dashoffset: 55; animation-name: orb55; }
+.cta-M .orbit rect.o-far2 { stroke: #8f9cf0; stroke-opacity: .18; stroke-width: 1.6; stroke-dasharray: 46 54; stroke-dashoffset: 93; animation-name: orb93; }
+.cta-M .orbit rect.o-tail2 { stroke: #8f9cf0; stroke-opacity: .3; stroke-width: 1.8; stroke-dasharray: 30 70; stroke-dashoffset: 77; animation-name: orb77; }
+.cta-M .orbit rect.o-mid2 { stroke: #b9c2ff; stroke-opacity: .52; stroke-width: 2; stroke-dasharray: 14 86; stroke-dashoffset: 61; animation-name: orb61; }
+.cta-M .orbit rect.o-head2 { stroke: #eef0ff; stroke-opacity: .9; stroke-width: 2.3; stroke-dasharray: 2.8 97.2; stroke-dashoffset: 50; animation-name: orb50; }
 @keyframes orb0 { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
-@keyframes orb4 { from { stroke-dashoffset: 4; } to { stroke-dashoffset: -96; } }
-@keyframes orb8 { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -92; } }
-@keyframes orb20 { from { stroke-dashoffset: 20; } to { stroke-dashoffset: -80; } }
+@keyframes orb5 { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -95; } }
+@keyframes orb11 { from { stroke-dashoffset: 11; } to { stroke-dashoffset: -89; } }
+@keyframes orb27 { from { stroke-dashoffset: 27; } to { stroke-dashoffset: -73; } }
+@keyframes orb43 { from { stroke-dashoffset: 43; } to { stroke-dashoffset: -57; } }
 @keyframes orb50 { from { stroke-dashoffset: 50; } to { stroke-dashoffset: -50; } }
-@keyframes orb54 { from { stroke-dashoffset: 54; } to { stroke-dashoffset: -46; } }
-@keyframes orb58 { from { stroke-dashoffset: 58; } to { stroke-dashoffset: -42; } }
-@keyframes orb70 { from { stroke-dashoffset: 70; } to { stroke-dashoffset: -30; } }
+@keyframes orb55 { from { stroke-dashoffset: 55; } to { stroke-dashoffset: -45; } }
+@keyframes orb61 { from { stroke-dashoffset: 61; } to { stroke-dashoffset: -39; } }
+@keyframes orb77 { from { stroke-dashoffset: 77; } to { stroke-dashoffset: -23; } }
+@keyframes orb93 { from { stroke-dashoffset: 93; } to { stroke-dashoffset: -7; } }
 /* N Ripples */
 .cta-N { background: rgba(143,156,240,.92); color: #0b0e2a; font-weight: 700; box-shadow: 0 10px 28px rgba(143,156,240,.35); }
 .cta-N:hover { color: #0b0e2a; }
@@ -118,11 +124,16 @@
 .dev3d[data-near="2"] .dev3d-cta { transform: translateX(-50%) translateZ(66px) scale(1.055); box-shadow: 0 14px 36px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.2); }
 .dev3d[data-near="2"] .cta-M::after { opacity: .8; animation: ctaHalo 2.6s ease-in-out infinite; }
 .dev3d[data-near="2"] .dev3d-cta .ar { animation: ctaArrow 1.5s ease-in-out infinite; }
-.dev3d[data-near="2"] .cta-M .o-mid, .dev3d[data-near="3"] .cta-M .o-mid, .dev3d[data-near="2"] .cta-M .o-mid2, .dev3d[data-near="3"] .cta-M .o-mid2 { stroke-opacity: .9; }
-.dev3d[data-near="2"] .cta-M .o-tail, .dev3d[data-near="3"] .cta-M .o-tail, .dev3d[data-near="2"] .cta-M .o-tail2, .dev3d[data-near="3"] .cta-M .o-tail2 { stroke-opacity: .6; }
+.dev3d[data-near="1"] .cta-M .orbit { opacity: .58; }
+@media (hover: none) { .cta-M .orbit { opacity: .58; } }
+.dev3d[data-near="2"] .cta-M .orbit { opacity: .82; }
+.dev3d[data-near="3"] .cta-M .orbit { opacity: 1; }
+.dev3d[data-near="2"] .cta-M .o-mid, .dev3d[data-near="3"] .cta-M .o-mid, .dev3d[data-near="2"] .cta-M .o-mid2, .dev3d[data-near="3"] .cta-M .o-mid2 { stroke-opacity: .64; }
+.dev3d[data-near="2"] .cta-M .o-tail, .dev3d[data-near="3"] .cta-M .o-tail, .dev3d[data-near="2"] .cta-M .o-tail2, .dev3d[data-near="3"] .cta-M .o-tail2 { stroke-opacity: .46; }
+.dev3d[data-near="2"] .cta-M .o-far, .dev3d[data-near="3"] .cta-M .o-far, .dev3d[data-near="2"] .cta-M .o-far2, .dev3d[data-near="3"] .cta-M .o-far2 { stroke-opacity: .28; }
 .dev3d[data-near="3"] .dev3d-cta { background-color: rgba(24,22,46,.92); box-shadow: 0 16px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(245,217,122,.5), 0 0 26px rgba(245,217,122,.28); }
 .dev3d[data-near="3"] .cta-M::after { opacity: 1; transform: scale(1.12); animation: ctaHalo 1.8s ease-in-out infinite; }
-.dev3d[data-near="3"] .cta-M .o-head, .dev3d[data-near="3"] .cta-M .o-head2 { stroke-width: 3; }
+.dev3d[data-near="3"] .cta-M .o-head, .dev3d[data-near="3"] .cta-M .o-head2 { stroke-width: 2.7; stroke-opacity: 1; }
 @keyframes ctaHalo { 50% { opacity: .55; } }
 @keyframes ctaArrow { 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .cta-M::after, .dev3d-cta .ar { animation: none !important; } }
