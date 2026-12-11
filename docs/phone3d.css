@@ -61,18 +61,31 @@
 .cta-L::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: 1; pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: skewX(-18deg); animation: lSheen 5.5s ease-in-out infinite 1.2s; }
 @keyframes lSheen { 0%, 70% { left: -60%; } 100% { left: 130%; } }
-/* M Orbit ring: a point of light with a tail travels the pill's edge at an even pace. hero.js draws the ring
-   (an SVG outline the size of the button), so it moves in every browser. */
-.cta-M { background: rgba(8,10,28,.82); border: 0; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
+/* The invitation's twin lights: a gold light and a blue one follow each other round the pill's edge at an even
+   pace, evening and morning. hero.js draws the ring (an SVG outline the size of the button), so it moves in every
+   browser, and blurs each layer a little there, so a light reads as a glow and never as a hard line. Each light
+   is a wide soft glow, a long faint tail, a shorter brighter one and a small head. */
+.cta-M { background: radial-gradient(130% 170% at 50% -10%, rgba(52,60,140,.92), rgba(8,10,28,.94) 70%); border: 0;
+  box-shadow: 0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(143,156,240,.25); }
 .dev3d-cta .orbit { display: none; }
 .cta-M .orbit { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.cta-M .orbit rect { fill: none; stroke-linecap: round; animation: 4.5s linear infinite; }
-.cta-M .orbit rect.o-tail { stroke: #8f9cf0; stroke-opacity: .4; stroke-width: 1.5; stroke-dasharray: 34 66; stroke-dashoffset: 30; animation-name: mOrbitTail; }
-.cta-M .orbit rect.o-mid { stroke: #f5d97a; stroke-opacity: .85; stroke-width: 1.5; stroke-dasharray: 14 86; stroke-dashoffset: 10; animation-name: mOrbitMid; }
-.cta-M .orbit rect.o-head { stroke: #fff; stroke-width: 2; stroke-dasharray: 4 96; stroke-dashoffset: 0; animation-name: mOrbitHead; filter: drop-shadow(0 0 3px #f5d97a) drop-shadow(0 0 7px rgba(245,217,122,.7)); }
-@keyframes mOrbitTail { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -70; } }
-@keyframes mOrbitMid { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -90; } }
-@keyframes mOrbitHead { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+.cta-M .orbit rect { fill: none; stroke: none; stroke-linecap: round; animation: 4.5s linear infinite; }
+.cta-M .orbit rect.o-glow { stroke: #f5d97a; stroke-opacity: .5; stroke-width: 7; stroke-dasharray: 8 92; stroke-dashoffset: 4; animation-name: orb4; }
+.cta-M .orbit rect.o-tail { stroke: #f5d97a; stroke-opacity: .34; stroke-width: 1.8; stroke-dasharray: 24 76; stroke-dashoffset: 20; animation-name: orb20; }
+.cta-M .orbit rect.o-mid { stroke: #f8e3a0; stroke-opacity: .62; stroke-width: 2; stroke-dasharray: 11 89; stroke-dashoffset: 8; animation-name: orb8; }
+.cta-M .orbit rect.o-head { stroke: #fff6d6; stroke-width: 2.5; stroke-dasharray: 3.5 96.5; stroke-dashoffset: 0; animation-name: orb0; }
+.cta-M .orbit rect.o-glow2 { stroke: #8f9cf0; stroke-opacity: .55; stroke-width: 7; stroke-dasharray: 8 92; stroke-dashoffset: 54; animation-name: orb54; }
+.cta-M .orbit rect.o-tail2 { stroke: #8f9cf0; stroke-opacity: .4; stroke-width: 1.8; stroke-dasharray: 24 76; stroke-dashoffset: 70; animation-name: orb70; }
+.cta-M .orbit rect.o-mid2 { stroke: #b9c2ff; stroke-opacity: .66; stroke-width: 2; stroke-dasharray: 11 89; stroke-dashoffset: 58; animation-name: orb58; }
+.cta-M .orbit rect.o-head2 { stroke: #eef0ff; stroke-width: 2.5; stroke-dasharray: 3.5 96.5; stroke-dashoffset: 50; animation-name: orb50; }
+@keyframes orb0 { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes orb4 { from { stroke-dashoffset: 4; } to { stroke-dashoffset: -96; } }
+@keyframes orb8 { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -92; } }
+@keyframes orb20 { from { stroke-dashoffset: 20; } to { stroke-dashoffset: -80; } }
+@keyframes orb50 { from { stroke-dashoffset: 50; } to { stroke-dashoffset: -50; } }
+@keyframes orb54 { from { stroke-dashoffset: 54; } to { stroke-dashoffset: -46; } }
+@keyframes orb58 { from { stroke-dashoffset: 58; } to { stroke-dashoffset: -42; } }
+@keyframes orb70 { from { stroke-dashoffset: 70; } to { stroke-dashoffset: -30; } }
 /* N Ripples */
 .cta-N { background: rgba(143,156,240,.92); color: #0b0e2a; font-weight: 700; box-shadow: 0 10px 28px rgba(143,156,240,.35); }
 .cta-N:hover { color: #0b0e2a; }
@@ -105,11 +118,24 @@
 .dev3d[data-near="2"] .dev3d-cta { transform: translateX(-50%) translateZ(66px) scale(1.055); box-shadow: 0 14px 36px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.2); }
 .dev3d[data-near="2"] .cta-M::after { opacity: .8; animation: ctaHalo 2.6s ease-in-out infinite; }
 .dev3d[data-near="2"] .dev3d-cta .ar { animation: ctaArrow 1.5s ease-in-out infinite; }
-.dev3d[data-near="2"] .cta-M .o-mid, .dev3d[data-near="3"] .cta-M .o-mid { stroke-opacity: 1; }
-.dev3d[data-near="2"] .cta-M .o-tail, .dev3d[data-near="3"] .cta-M .o-tail { stroke-opacity: .65; }
+.dev3d[data-near="2"] .cta-M .o-mid, .dev3d[data-near="3"] .cta-M .o-mid, .dev3d[data-near="2"] .cta-M .o-mid2, .dev3d[data-near="3"] .cta-M .o-mid2 { stroke-opacity: .9; }
+.dev3d[data-near="2"] .cta-M .o-tail, .dev3d[data-near="3"] .cta-M .o-tail, .dev3d[data-near="2"] .cta-M .o-tail2, .dev3d[data-near="3"] .cta-M .o-tail2 { stroke-opacity: .6; }
 .dev3d[data-near="3"] .dev3d-cta { background-color: rgba(24,22,46,.92); box-shadow: 0 16px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(245,217,122,.5), 0 0 26px rgba(245,217,122,.28); }
 .dev3d[data-near="3"] .cta-M::after { opacity: 1; transform: scale(1.12); animation: ctaHalo 1.8s ease-in-out infinite; }
-.dev3d[data-near="3"] .cta-M .o-head { stroke-width: 2.6; }
+.dev3d[data-near="3"] .cta-M .o-head, .dev3d[data-near="3"] .cta-M .o-head2 { stroke-width: 3; }
 @keyframes ctaHalo { 50% { opacity: .55; } }
 @keyframes ctaArrow { 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .cta-M::after, .dev3d-cta .ar { animation: none !important; } }
+
+/* The whole phone opens the browser version, like its invitation (hero.js). */
+.dev3d-float { cursor: pointer; }
+.dev3d-glow { pointer-events: none; }
+/* A faint reflection on the phone's glass (hero.js fills and moves it): the invitation with its lights, set off
+   to the side the phone is turned, and the pointer while it is over the screen. It only adds light, as glass does. */
+.dev3d-refl { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; border-radius: inherit; mix-blend-mode: screen; }
+.dev3d-refl .refl-cta { left: 0; top: 0; bottom: auto; z-index: auto; opacity: .4; filter: blur(2.4px) saturate(1.3); transition: opacity .5s ease; pointer-events: none; will-change: transform; }
+.dev3d-refl .refl-cta::after { display: none; }
+.dev3d[data-near="2"] .dev3d-refl .refl-cta { opacity: .48; }
+.dev3d[data-near="3"] .dev3d-refl .refl-cta { opacity: .56; }
+.dev3d-refl .refl-cur { position: absolute; left: 0; top: 0; width: 22px; height: 26px; background: no-repeat 0 0 / 100% 100%; opacity: 0; filter: blur(.8px); transition: opacity .3s ease; will-change: transform; }
+.dev3d-refl .refl-cur.on { opacity: .3; }
