@@ -53,7 +53,7 @@ windows/
   qml/SelfTest.qml       --selftest: opens every window, checks it, saves pictures
   stand-ins/             small stand-ins for the KDE pieces the shared settings pages import
   config/windows.xml     the Windows-only settings
-  icons/                 tray moons and the program icon (tools/make_icons.py draws them)
+  icons/                 tray moons (tools/make_icons.py) and the program icon (tools/make_web_icons.py)
   installer/             the Inno Setup script
 ```
 
