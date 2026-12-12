@@ -192,6 +192,8 @@ python3 tools/build_shaders.py --check
 node iphone/test_widget.js
 ```
 
+GitHub Actions runs the `node` tests in four time zones, and `build_docs.py --check`, on every pull request and push to `main` (`.github/workflows/tests.yml`). The Qt tests need PySide6, so they still run by hand.
+
 `render.py` normally draws without a graphics card, where the backgrounds fall back to the painted night sky. To check the shaders themselves, run it on a display with OpenGL, for example a virtual one: `QT_QUICK_BACKEND= QT_QPA_PLATFORM=xcb xvfb-run -a python3 tests/render.py /tmp/wakeup-pictures` (the title-bar icons may not show under xvfb's software OpenGL; they do on a real desktop).
 
 The Windows app has its own check, `--selftest` (`windows/README.md`), which also loads every settings page and the card.
