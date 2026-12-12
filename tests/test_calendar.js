@@ -105,4 +105,36 @@ t("UNTIL as a date includes that day", () => {
   const ev = C.parseEvents(ics(["UID:u", "SUMMARY:Shift", "DTSTART;TZID=America/Denver:20261118T080000", "RRULE:FREQ=DAILY;UNTIL=20261122"]));
   assert.deepStrictEqual(C.eventsBetween(ev, local(2026, 11, 18, 0, 0), local(2026, 11, 30, 0, 0)).map(e => new Date(e.start).getDate()), [18, 19, 20, 21, 22]);
 });
+t("UNTIL as a date on the day the clocks go back keeps that whole evening", () => {
+  // Sunday November 1 2026 has 25 hours in Denver: a date-only UNTIL ends at the next midnight, not 24 hours on.
+  const ev = C.parseEvents(ics(["UID:u", "SUMMARY:Shift", "DTSTART;TZID=America/Denver:20261030T233000", "RRULE:FREQ=DAILY;UNTIL=20261101"]));
+  assert.deepStrictEqual(C.eventsBetween(ev, local(2026, 10, 29, 0, 0), local(2026, 11, 5, 0, 0)).map(e => new Date(e.start).getDate()), [30, 31, 1]);
+});
+t("UNTIL as a date on the day the clocks go forward stops at midnight", () => {
+  // Sunday March 14 2027 has 23 hours in Denver: nothing from the Monday after it.
+  const ev = C.parseEvents(ics(["UID:u", "SUMMARY:Early", "DTSTART;TZID=America/Denver:20270312T003000", "RRULE:FREQ=DAILY;UNTIL=20270314"]));
+  assert.deepStrictEqual(C.eventsBetween(ev, local(2027, 3, 11, 0, 0), local(2027, 3, 18, 0, 0)).map(e => new Date(e.start).getDate()), [12, 13, 14]);
+});
+t("a repeat that starts in the hour the clocks skip keeps its clock time afterwards", () => {
+  // 2:30 AM doesn't exist on March 14 2027 in Denver, so that one is at 3:30 AM (RFC 5545, 3.3.5); the rest stay at 2:30 AM.
+  const ev = C.parseEvents(ics(["UID:g", "SUMMARY:Night", "DTSTART;TZID=America/Denver:20270314T023000", "RRULE:FREQ=DAILY;COUNT=3"]));
+  assert.deepStrictEqual(C.eventsBetween(ev, local(2027, 3, 13, 0, 0), local(2027, 3, 18, 0, 0)).map(e => new Date(e.start).toTimeString().slice(0, 5)), ["03:30", "02:30", "02:30"]);
+});
+t("an EXDATE written as a date skips that day's occurrence of a timed repeat", () => {
+  // RFC 5545 asks for the same kind of value as DTSTART, but some calendars write a date; it still means that day.
+  const days = (exdate) => C.eventsBetween(C.parseEvents(ics(["UID:x", "SUMMARY:Shift", "DTSTART;TZID=America/Denver:20270312T090000", "RRULE:FREQ=DAILY;COUNT=4", exdate])),
+    local(2027, 3, 11, 0, 0), local(2027, 3, 20, 0, 0)).map(e => new Date(e.start).getDate());
+  assert.deepStrictEqual(days("EXDATE;VALUE=DATE:20270313"), [12, 14, 15], "VALUE=DATE; the skipped one still counts toward COUNT");
+  assert.deepStrictEqual(days("EXDATE:20270313"), [12, 14, 15], "a bare date");
+  assert.deepStrictEqual(days("EXDATE;VALUE=DATE:20270314,20270315"), [12, 13], "two dates, one of them the day the clocks go forward");
+  assert.deepStrictEqual(days("EXDATE;TZID=America/Denver:20270313T090000"), [12, 14, 15], "a date and time, as before");
+  assert.deepStrictEqual(days("EXDATE;TZID=America/Denver:20270313T100000"), [12, 13, 14, 15], "a time that isn't an occurrence skips nothing");
+});
+t("the start counts as the first occurrence even when it isn't on a BYDAY day", () => {
+  // RFC 5545, 3.3.10: "The DTSTART property value always counts as the first occurrence."
+  const ev = C.parseEvents(ics(["UID:s", "SUMMARY:Shift", "DTSTART;TZID=America/Denver:20270104T090000", "RRULE:FREQ=WEEKLY;BYDAY=TU,TH;COUNT=3"]));   // a Monday
+  assert.deepStrictEqual(C.eventsBetween(ev, local(2027, 1, 1, 0, 0), local(2027, 1, 31, 0, 0)).map(e => new Date(e.start).getDate()), [4, 5, 7]);
+  const open = C.parseEvents(ics(["UID:s", "SUMMARY:Shift", "DTSTART;TZID=America/Denver:20270104T090000", "RRULE:FREQ=WEEKLY;BYDAY=TU,TH"]));
+  assert.deepStrictEqual(C.eventsBetween(open, local(2027, 1, 1, 0, 0), local(2027, 1, 13, 0, 0)).map(e => new Date(e.start).getDate()), [4, 5, 7, 12], "without COUNT too");
+});
 console.log(n + " calendar checks passed");

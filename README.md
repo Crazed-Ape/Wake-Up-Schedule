@@ -155,6 +155,7 @@ tests/
   test_timeline.js              node tests/test_timeline.js
   test_version.js               node tests/test_version.js
   test_calendar.js              node tests/test_calendar.js
+  test_calendar_zones.js        TZ=America/Denver node tests/test_calendar_zones.js   (calendar repeats on clock-change days, in any zone)
   test_dst.js                   node tests/test_dst.js   (the nights the clocks change)
   test_try_api.js               node tests/test_try_api.js   (every shared name the browser try-out calls exists)
   test_backgrounds.js           node tests/test_backgrounds.js   (the try-out's and iPhone's backgrounds match shaders/ and build)
@@ -184,6 +185,7 @@ Running the tests (the Python ones need `pip install PySide6-Essentials`):
 ```bash
 node tests/test_timeline.js && node tests/test_version.js
 node tests/test_calendar.js && node tests/test_dst.js
+for z in America/Denver Pacific/Auckland Australia/Lord_Howe UTC; do TZ=$z node tests/test_calendar_zones.js || break; done
 node tests/test_try_api.js && node tests/test_backgrounds.js
 python3 tests/render.py /tmp/wakeup-pictures
 python3 tests/settings_pages.py
