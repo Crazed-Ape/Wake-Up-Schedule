@@ -34,8 +34,11 @@ function renderer(canvas, keep) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   }
   setup();
+  // A phone can take the context away (memory pressure, the app going to the background) and give it
+  // back later: while it's gone nothing draws, and once it's back the shaders are built again and
+  // whoever drew with it is told (onRestore), so the background comes back without a reload.
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; });
-  canvas.addEventListener("webglcontextrestored", function () { lost = false; setup(); });
+  canvas.addEventListener("webglcontextrestored", function () { lost = false; setup(); if (api.onRestore) api.onRestore(); });
 
   function program(kind) {
     if (programs[kind]) return programs[kind];
@@ -81,7 +84,9 @@ function renderer(canvas, keep) {
   }
   // Builds every background now, so the first switch to one doesn't stall. Returns the ones that work.
   function warm() { return BG_SHADERS.order.filter(function (k) { return !!program(k); }); }
-  return { gl: gl, draw: draw, warm: warm, works: function (kind) { return !!program(kind); } };
+  var api = { gl: gl, draw: draw, warm: warm, works: function (kind) { return !!program(kind); },
+              lost: function () { return lost || gl.isContextLost(); }, onRestore: null };
+  return api;
 }
 
 // The night sky that stands in without WebGL2: the widget's own painted sky (Starfield.qml), with the
@@ -119,12 +124,13 @@ function card(canvas) {
     return false;
   }
   function moving() {
-    return look && look.shown && r && !calm.matches && document.visibilityState !== "hidden"
+    return look && look.shown && r && !r.lost() && !calm.matches && document.visibilityState !== "hidden"
         && (TL.motionRate(look.motion) > 0 || TL.flowSpeed(look.flow) !== 0);
   }
   function paint() {
     if (!look) return;
     size();
+    if (r && r.lost()) return;   // a lost context comes back by itself (onRestore); the painted sky is only for no WebGL2 or a failed shader
     if (!look.shown) { if (r) r.gl.clear(r.gl.COLOR_BUFFER_BIT); else if (ctx2d) ctx2d.clearRect(0, 0, canvas.width, canvas.height); return; }
     var drawn = r && r.draw(look.kind, { phase: phase, strength: look.strength / 100, corner: look.corner, zoom: 1,
                                           size: [cssW, cssH], flow: travel, tone: look.tone });
@@ -164,6 +170,7 @@ function card(canvas) {
     frame = requestAnimationFrame(tick);
   }
   function wake() { if (!frame && moving()) { last = 0; frame = requestAnimationFrame(tick); } }
+  if (r) r.onRestore = function () { paint(); wake(); };
   function set(next) { look = next; paint(); wake(); }
 
   if (window.ResizeObserver) new ResizeObserver(function () { if (size() || !moving()) paint(); }).observe(canvas);

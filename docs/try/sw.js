@@ -8,7 +8,8 @@ const FILES = ["./", "index.html", "app.js", "timeline.js", "backgrounds.js", "b
   "../fonts/Nunito.ttf", "../fonts/Poppins-Bold.ttf"]
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()))
+  // "reload" skips the browser's own HTTP cache, so a new version never starts from yesterday's files.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()))
 })
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -17,9 +18,14 @@ self.addEventListener("activate", e => {
 })
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return
+  // One copy per file: kept without its query, so "app.js?v=2" doesn't add a second app.js.
+  const url = new URL(e.request.url), key = url.origin + url.pathname
+  const fresh = caches.open(CACHE).then(cache => fetch(e.request)
+    .then(r => r.ok ? cache.put(key, r.clone()).then(() => r) : r))
+  // The background fetch is part of the event, so the browser lets it finish and save.
+  e.waitUntil(fresh.catch(() => {}))
   e.respondWith(caches.open(CACHE).then(async cache => {
     const kept = await cache.match(e.request, { ignoreSearch: true })
-    const fresh = fetch(e.request).then(r => { if (r.ok) cache.put(e.request, r.clone()); return r }).catch(() => kept)
     return kept || fresh
   }))
 })

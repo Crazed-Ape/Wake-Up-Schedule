@@ -433,7 +433,8 @@ function draw() {
 
   var body = el("div", { class: "body" + (S.off ? " quiet" : "") }, [banner, list]);
   var foot = el("div", { class: "foot" }, ["browser version · ", el("button", { type: "button", "data-a": "reset", text: "start over" })]);
-  var toastBox = el("div", { class: "toast", "aria-live": "polite" });
+  // The toast carries over a redraw, so a message or an Undo still showing isn't wiped by the minute tick.
+  var toastBox = root.querySelector(".toast") || el("div", { class: "toast", "aria-live": "polite" });
 
   root.replaceChildren(fx.canvas(), bar, colors, bgs, head, body, foot, toastBox);
   hint.hidden = S.started;
@@ -718,12 +719,28 @@ Q.time.addEventListener("wheel", function (e) {
 }, { passive: false });
 
 // ------------------------------------------------------------------ start, and keep "now" current
+// A selector that finds the same control after a redraw: its tag and its data-* attributes, which
+// name what it does and which row it's on. Controls with none (the toast's Undo) give null.
+function focusKey(n) {
+  var sel = n.tagName.toLowerCase(), named = false;
+  for (var i = 0; i < n.attributes.length; i++) {
+    var at = n.attributes[i];
+    if (at.name.indexOf("data-") === 0) { sel += "[" + at.name + '="' + CSS.escape(at.value) + '"]'; named = true; }
+  }
+  return named ? sel : null;
+}
 draw();
 function tick() {
   var a = document.activeElement;
   // Not while a name is being typed or a slider or the dial is held: redrawing would drop it.
   var typingOnCard = a && root.contains(a) && (a.tagName === "INPUT" || !!(a.dataset && a.dataset.dial));
-  if (!typingOnCard) draw();
+  if (!typingOnCard) {
+    // The redraw replaces every control, so put keyboard and VoiceOver focus back on the same one.
+    var key = a && a !== root && root.contains(a) ? focusKey(a) : null;
+    draw();
+    var back = key && root.querySelector(key);
+    if (back) back.focus({ preventScroll: true });
+  }
   paintSheet();
   setTimeout(tick, 60000 - Date.now() % 60000 + 50);
 }
