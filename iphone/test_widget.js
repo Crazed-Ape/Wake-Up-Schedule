@@ -3,7 +3,7 @@
 const fs = require("fs"), assert = require("assert")
 let files = {}, setWidget = null, requests = [], net = "ok", sheets = [], answers = [], calEvents = [], calDenied = false, betweenCalls = [], calendars = [{ identifier: "work-id", title: "Work" }]
 // What GitHub answers for the update check: a status code per file, and the bodies.
-let pages = [], jobs = [], drawFails = false
+let pages = [], jobs = [], drawFails = false, cutWrite = false   // cutWrite: the next write of the script stops halfway
 let project = { code: 404, meta: null, script: "" }, pickedMin = null   // the time the picker "returns" (null: closed)
 const SYMBOLS = ["moon.fill", "moon.zzz", "alarm", "clock", "sun.max.fill", "moon.stars.fill", "cloud.sun.fill", "cloud.moon.fill", "cloud.fill",
   "cloud.fog.fill", "cloud.drizzle.fill", "cloud.sleet.fill", "cloud.rain.fill", "cloud.snow.fill", "cloud.heavyrain.fill", "cloud.bolt.rain.fill"]
@@ -29,7 +29,8 @@ const env = {
   Path: class { constructor() { this.n = 0 } addLines(p) { assert(p.length >= 2); this.n += p.length } },
   DrawContext: class { constructor() { this.ops = 0 } addPath(p) { assert(p.n > 0); this.ops++ } setStrokeColor(c) { assert(c && c.hex) } setLineWidth(w) { assert(w > 0) } strokePath() {} getImage() { assert(this.size && this.ops); return { image: "ring", ops: this.ops } } },
   FileManager: Object.fromEntries(["local", "iCloud"].map(k => [k, () => ({ documentsDirectory: () => "/docs", joinPath: (a, b) => a + "/" + b,
-    fileExists: p => p in files, readString: p => files[p], writeString: (p, v) => { files[p] = v }, remove: p => { delete files[p] },
+    fileExists: p => p in files, readString: p => files[p], remove: p => { delete files[p] },
+    writeString: (p, v) => { if (cutWrite && p.endsWith("Wake-Up.js")) { cutWrite = false; files[p] = v.slice(0, v.length >> 1) } else files[p] = v },
     write: (p, d) => { assert(d && d.base64, "write takes Data"); files[p] = d }, readImage: p => ({ image: "picture", from: p }) })])),
   Data: { fromBase64String: b => { assert(/^[A-Za-z0-9+/=]+$/.test(b), "base64"); return { base64: b } } },
   // The hidden page that draws the backgrounds: loads the page, then answers each paintStill call.
@@ -41,10 +42,14 @@ const env = {
   Script: { setWidget: w => { setWidget = w }, complete() {} },
   Request: class { constructor(u) { this.url = u; requests.push(u) }
     async loadJSON() { if (net !== "ok") throw new Error("offline")
-      if (this.url.includes("raw.githubusercontent.com")) { this.response = { statusCode: project.code }; return project.code === 200 ? project.meta : { message: "404: Not Found" } }
+      // GitHub answers a missing file (or a private project) with the text "404: Not Found", which
+      // Scriptable's loadJSON can't parse, so it throws before the status can be read.
+      if (this.url.includes("raw.githubusercontent.com")) { this.response = { statusCode: project.code }; if (project.code !== 200) throw new Error("JSON Parse error: Unexpected identifier \"404\""); return project.meta }
       return { current: { temperature_2m: 41.4, weather_code: 3, is_day: 0 }, daily: { temperature_2m_max: [48.2], temperature_2m_min: [29.6] } } }
     async loadString() { if (net !== "ok") throw new Error("offline")
-      assert(this.url.endsWith("iphone/Wake-Up.js"), "only the script is read as text"); this.response = { statusCode: project.code }; return project.code === 200 ? project.script : "404: Not Found" } },
+      assert(this.url.startsWith("https://raw.githubusercontent.com/"), "only the project's files are read as text"); this.response = { statusCode: project.code }
+      if (project.code !== 200) return "404: Not Found"
+      return this.url.endsWith("package/metadata.json") ? JSON.stringify(project.meta) : project.script } },
   Location: {}, DatePicker: class { async pickTime() { if (pickedMin == null) throw new Error("closed"); const d = new Date(2026, 0, 1); d.setHours(Math.floor(pickedMin / 60), pickedMin % 60, 0, 0); return d } },
   Alert: class { constructor() { this.actions = [] } addAction(a) { this.actions.push(a) } addCancelAction() {}
     async presentSheet() { sheets.push(this.actions); return answers.shift() } async present() { sheets.push([this.title]); return 0 } },
@@ -77,6 +82,53 @@ assert.strictEqual(p.bed, "9:50 PM"); assert.strictEqual(p.target.getHours() * 6
 p = lib.plan(at(23, 0), s); assert.strictEqual(p.headline, "Sleep now: 6h 50m"); assert.strictEqual(p.target.getHours(), 5)
 p = lib.plan(at(6, 30), s); assert.strictEqual(p.nextLabel, "Out of Shower"); assert.strictEqual(p.st.untilNext, 20)
 p = lib.plan(at(23, 50, 30), s); assert.strictEqual(p.target.getDate(), 1, "counts down across the end of the month")
+// The night the clocks go forward (in this machine's zone; run with TZ=America/Denver, as CI does):
+// the hours of sleep, the countdown and Shortcuts' alarm all agree, and match the desktop.
+{
+  let fwd = null
+  for (let d = new Date(2026, 10, 1, 12); d < new Date(2028, 0, 1) && !fwd; d.setDate(d.getDate() + 1)) {
+    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12)   // noon to noon
+    if (next.getTimezoneOffset() < d.getTimezoneOffset()) fwd = new Date(d)   // the evening before
+  }
+  if (!fwd) console.log("\n== clocks forward: this zone has none, skipped (run with TZ=America/Denver)")
+  else {
+    const eve = lib.nowParts(new Date(fwd.getFullYear(), fwd.getMonth(), fwd.getDate(), 23, 0))
+    const alarmAt = new Date(fwd.getFullYear(), fwd.getMonth(), fwd.getDate() + 1, 5, 50)
+    const real = Math.round((alarmAt - eve.date) / 60000), wall = 6 * 60 + 50
+    assert(real < wall, "the clocks go forward between 11 PM and 5:50 AM here")
+    const q = lib.plan(eve, s)
+    assert.strictEqual(q.st.phase, "late")
+    assert.strictEqual(q.st.untilAlarm, real, "the sleep left is real minutes, as the timer counts")
+    assert.strictEqual(q.headline, "Sleep now: " + lib.duration(real))
+    assert.strictEqual(q.target.getTime(), alarmAt.getTime(), "the countdown ends at 5:50 AM on the clock")
+    const w = await lib.widgetFor("medium", s, eve)
+    assert(texts(w).includes(Math.floor(real / 60) + "h"), "the big number is the real hours: " + texts(w).join(" | "))
+    const info = lib.shortcutInfo(s, eve, "")
+    assert.strictEqual(info.minutesToAlarm, real)
+    assert(info.alarmAt.endsWith("at 5:50 AM"), "Shortcuts' alarm is still 5:50 AM on the clock: " + info.alarmAt)
+    const evening = lib.plan(lib.nowParts(new Date(fwd.getFullYear(), fwd.getMonth(), fwd.getDate(), 14, 0)), s)
+    assert.strictEqual(evening.bed, lib.clock(TL_bedClock(alarmAt, s.sleepHours)), "bedtime is 8 real hours before the alarm, as on the desktop")
+    console.log("\n== clocks forward " + fwd.toDateString() + ": 11 PM, " + q.headline + ", bed " + evening.bed)
+  }
+}
+// And the night they go back: an hour more of sleep, and the countdown still ends at 5:50 AM.
+{
+  let back = null
+  for (let d = new Date(2026, 10, 1, 12); d < new Date(2028, 0, 1) && !back; d.setDate(d.getDate() + 1)) {
+    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12)
+    if (next.getTimezoneOffset() > d.getTimezoneOffset()) back = new Date(d)
+  }
+  if (back) {
+    const eve = lib.nowParts(new Date(back.getFullYear(), back.getMonth(), back.getDate(), 23, 0))
+    const alarmAt = new Date(back.getFullYear(), back.getMonth(), back.getDate() + 1, 5, 50)
+    const real = Math.round((alarmAt - eve.date) / 60000)
+    assert(real > 6 * 60 + 50, "the clocks go back between 11 PM and 5:50 AM here")
+    const q = lib.plan(eve, s)
+    assert.strictEqual(q.st.untilAlarm, real); assert.strictEqual(q.target.getTime(), alarmAt.getTime())
+    console.log("== clocks back " + back.toDateString() + ": 11 PM, " + q.headline)
+  }
+}
+function TL_bedClock(alarmAt, hours) { const b = new Date(alarmAt.getTime() - hours * 3600000); return b.getHours() * 60 + b.getMinutes() }
 // night off: the event's date, and it ends by itself
 s.nightOffDay = lib.dayKey(lib.eventDate(at(14, 0), s))
 assert.strictEqual(s.nightOffDay, "2026-11-19")
@@ -258,7 +310,8 @@ pickedMin = null
 // stored settings: bad values fall back to the defaults
 files["/docs/wake-up-schedule.json"] = JSON.stringify({ lock: { layout: "huge", countdown: "words", backing: "always" }, updates: "sometimes", follow: { early: 9999, match: null }, ownTime: { at: "x" } })
 let bad = lib.load()
-assert.deepStrictEqual(bad.lock, { layout: "big", countdown: "words", backing: "never" }); assert.strictEqual(bad.updates, "auto")
+assert.deepStrictEqual(bad.lock, { layout: "big", countdown: "words", backing: "never" }); assert.strictEqual(bad.updates, "ask")
+assert.strictEqual(lib.defaults().updates, "ask", "new versions are offered in the app, not installed by a widget, unless you choose that")
 assert.strictEqual(bad.follow.early, 240); assert.strictEqual(bad.follow.match, ""); assert.strictEqual(bad.ownTime, null)
 // the first run asks about the calendar and the weather, once
 answers = [1, 1]; sheets = []; bad.setupDone = false; await lib.firstRun(bad)
@@ -284,6 +337,10 @@ n = await lib.checkForUpdate({ force: true }); assert.strictEqual(n.latest, next
 project.script = src   // claims an older version than the project's
 n = await lib.checkForUpdate({ force: true, install: true }); assert(n.error.includes("version")); assert.strictEqual(files["/docs/Wake-Up.js"], "the installed script")
 project.script = newer
+cutWrite = true
+n = await lib.checkForUpdate({ force: true, install: true })
+assert(n.error && n.error.includes("saved"), "a cut-off write is caught: " + n.error); assert.strictEqual(n.installed, null)
+assert.strictEqual(files["/docs/Wake-Up.js"], "the installed script", "and the old script is put back")
 n = await lib.checkForUpdate({ force: true, install: true }); assert.strictEqual(n.installed, next)
 assert.strictEqual(files["/docs/Wake-Up.js"], newer); assert.strictEqual(files["/docs/wake-up-previous.js"], "the installed script", "the old copy is kept")
 assert(lib.goBack()); assert.strictEqual(files["/docs/Wake-Up.js"], "the installed script"); assert(!("/docs/wake-up-previous.js" in files))

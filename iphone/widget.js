@@ -67,7 +67,7 @@ function defaults() {
     // `kind`: one of TL.BACKGROUNDS; `strength`: 5 to 100, as on the desktop; `moment`: which
     // moment of its movement the picture shows ("Another moment" in the menu counts it up).
     background: { on: true, kind: TL.DEFAULT_BACKGROUND, strength: 35, moment: 0 },
-    updates: "auto",               // "auto": install new versions; "ask": only say so; "off"
+    updates: "ask",                // "ask": say so and install from the menu; "auto": a widget installs by itself; "off"
     setupDone: false,              // the two first-run questions have been asked
   }
 }
@@ -126,12 +126,15 @@ function spacing(gap, n) {
   return (Number.isInteger(each) ? "every " : "about every ") + duration(Math.round(each))
 }
 
-// Where "now" sits, given the time of day in minutes (TL.status, the desktop's own).
+// Where "now" sits (TL.statusAt, the desktop's own). Its minutes are real minutes, so on the
+// nights the clocks change the hours of sleep match the countdown, and bedClock and alarmClock
+// are what the clock will read.
 //   plan:    bedtime is still ahead
 //   late:    bedtime has passed, the alarm hasn't
 //   routine: the alarm has gone off; `next` is the next step (steps.length = the event)
-function status(nowMin, s) {
-  const st = TL.status(nowMin, s.eventMin, s.steps, s.sleepHours)
+function status(now, s) {
+  const ms = now.date.getTime()
+  const st = TL.statusAt(ms, TL.nextAt(ms, s.eventMin), s.eventMin, s.steps, s.sleepHours)
   st.next = st.nextIndex
   return st
 }
@@ -167,7 +170,7 @@ function load() {
   const bg = Object.assign(defaults().background, s.background)
   s.background = { on: bg.on !== false, kind: TL.cleanBackground(bg.kind),
     strength: clamp(Math.round(Number(bg.strength) || 35), 5, 100), moment: Math.max(0, Math.round(Number(bg.moment) || 0)) % 1000 }
-  if (!["auto", "ask", "off"].includes(s.updates)) s.updates = "auto"
+  if (!["auto", "ask", "off"].includes(s.updates)) s.updates = "ask"
   s.setupDone = !!s.setupDone
   return s
 }
@@ -179,23 +182,22 @@ function nowParts(date) {
   const d = date || new Date()
   return { date: d, min: d.getHours() * 60 + d.getMinutes() }
 }
-// The real date and time of something `minsAhead` minutes from now.
+// The real date and time of something `minsAhead` real minutes from now (status()'s minutes are
+// real, so this adds real time, not clock time, and stays right the nights the clocks change).
 function ahead(now, minsAhead) {
   const d = new Date(now.date.getTime())
   d.setSeconds(0, 0)
-  d.setMinutes(d.getMinutes() + minsAhead)
-  return d
+  return new Date(d.getTime() + minsAhead * 60000)
 }
 const dayKey = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate())
 // The date of the next event, for the night-off switch.
-function eventDate(now, s) { return ahead(now, status(now.min, s).untilEvent) }
+function eventDate(now, s) { return ahead(now, status(now, s).untilEvent) }
 function isNightOff(now, s) { return s.nightOffDay === dayKey(eventDate(now, s)) }
 
 // Everything a widget needs to draw, worked out once.
 function plan(now, s) {
-  const st = status(now.min, s)
-  const alarmMin = mod(s.eventMin - s.steps[0].before)
-  const bedMin = mod(alarmMin - s.sleepHours * 60)
+  const st = status(now, s)
+  const alarmMin = st.alarmClock, bedMin = st.bedClock      // as the clock will read them
   const p = {
     st, off: isNightOff(now, s) || !!s.calendarOff,
     bed: clock(bedMin, s.use24h), alarm: clock(alarmMin, s.use24h), event: clock(s.eventMin, s.use24h),
@@ -744,8 +746,7 @@ function circleVerdict(s, p) {
 // What it says right now, for the rectangle and the circle. `pin` (a circle's
 // widget parameter, "bed" or "alarm") holds the circle on that one time.
 function bigFacts(s, p, pin) {
-  const st = p.st, alarmMin = mod(s.eventMin - s.steps[0].before)
-  const bedMin = mod(alarmMin - s.sleepHours * 60)
+  const st = p.st, alarmMin = st.alarmClock, bedMin = st.bedClock
   if (pin === "bed") return { circle: p.off ? { cap: "BED", word: "OFF" } : { cap: "BED", min: bedMin } }
   if (pin === "alarm") return { circle: p.off ? { cap: "ALARM", word: "OFF" } : { cap: "ALARM", min: alarmMin } }
   if (p.off) return {
@@ -876,14 +877,17 @@ function readUpdateNote() {
 }
 function writeUpdateNote(n) { try { fm.writeString(updateNotePath, JSON.stringify(n)) } catch (e) {} }
 
+// Read as text first: GitHub answers a missing file (or a private project) with the text
+// "404: Not Found", which loadJSON can't parse, so the status is looked at before any parsing.
 async function fetchFromProject(path, asJSON) {
   const r = new Request(UPDATE_BASE + path)
   r.timeoutInterval = 15
-  const body = asJSON ? await r.loadJSON() : await r.loadString()
+  const body = await r.loadString()
   const code = r.response && r.response.statusCode
   if (code === 404) throw new Error("private")
   if (code && code !== 200) throw new Error("HTTP " + code)
-  return body
+  if (!asJSON) return body
+  try { return JSON.parse(body) } catch (e) { throw new Error("the project's version couldn't be read") }
 }
 // Why a downloaded script must not replace this one, or null when it's fine.
 function badScript(src, version) {
@@ -919,9 +923,15 @@ async function checkForUpdate(opts) {
       const src = await fetchFromProject("iphone/Wake-Up.js", false)
       const why = badScript(src, latest)
       if (why) throw new Error("the new version wasn't installed: " + why)
-      const path = module.filename, files = scriptFiles(path)
-      fm.writeString(previousPath, files.readString(path))
+      const path = module.filename, files = scriptFiles(path), was = files.readString(path)
+      fm.writeString(previousPath, was)
       files.writeString(path, src)
+      // Read it back: a write cut short would leave a script that can't open, with no way back
+      // from inside it, so the old one goes straight back in.
+      if (files.readString(path) !== src) {
+        files.writeString(path, was)
+        throw new Error("the new version couldn't be saved whole, so the old one was kept")
+      }
       note.installed = latest
       note.skip = null
     }
@@ -1097,11 +1107,11 @@ function shortcutInfo(s, now, input) {
     phase: st.phase,
     nightOff: p.off,
     title: s.title,
-    bedtime: clock(alarmMin - s.sleepHours * 60, false),
+    bedtime: clock(st.bedClock, false),
     alarm: clock(alarmMin, false),
     alarm24: clock(alarmMin, true),
     event: clock(s.eventMin, false),
-    alarmAt: spelled(ahead(now, mod(alarmMin - now.min) || DAY)),
+    alarmAt: spelled(new Date(TL.nextAt(now.date.getTime(), alarmMin))),
     eventAt: spelled(ahead(now, st.untilEvent)),
     minutesToBed: toBed,
     minutesToAlarm: st.phase === "routine" ? -1 : st.untilAlarm,
