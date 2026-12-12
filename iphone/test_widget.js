@@ -330,7 +330,7 @@ await lib.paintBackgrounds(b); assert.strictEqual(pages.length, 1, "drawn once f
 b.color = (b.color + 1) % 6
 let plainW = await lib.widgetFor("medium", b, at(14, 0))
 assert(!plainW.backgroundImage, "another colour: the old picture isn't used")
-assert.strictEqual(soft(plainW), lib.hslHex(lib.PALETTE[b.color].h, 34, 62), "and the plain widget keeps its own words' colour")
+assert.strictEqual(soft(plainW), lib.hslHex(lib.PALETTE[b.color].h, 34, 66), "and the plain widget keeps its own words' colour")
 await lib.paintBackgrounds(b); assert.strictEqual(pages.length, 2, "and a new one is drawn")
 assert((await lib.widgetFor("medium", b, at(14, 0))).backgroundImage)
 assert.strictEqual((await lib.widgetFor("accessoryRectangular", b, at(14, 0))).backgroundImage, undefined, "the Lock Screen keeps iOS's own look")
@@ -340,5 +340,29 @@ assert(!(await lib.widgetFor("medium", b, at(14, 0))).backgroundImage, "and the 
 drawFails = false
 assert.strictEqual(typeof lib.paintStill, "function"); assert(!/=>|\bconst\b|\blet\b/.test(lib.paintStill.toString()), "paintStill runs in the page as plain old JavaScript")
 console.log("\n== backgrounds: " + kinds.length + " in the kit, drawn in the app, read by the widgets")
+
+// ---- the words on the plain widget read on every palette (WCAG: 4.5 to 1, 3 to 1 for the big number)
+{
+  const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] }
+  const ratio = (a, z) => { const [hi, lo] = [lum(a), lum(z)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
+  const c = lib.load(); c.background.on = false
+  let checked = 0, worstBig = 99, worstWords = 99
+  for (let pal = 0; pal < lib.PALETTE.length; pal++) for (let hrs = 1; hrs <= 8; hrs++) {
+    c.color = pal; c.sleepHours = hrs
+    const w = await lib.widgetFor("medium", c, at(14, 0))
+    const top = w.backgroundGradient.colors[0].hex          // the gradient's lighter end, the harder one
+    const texts = w.flat().filter(i => i.kind === "text" && i.textColor)
+    const big = texts.find(i => i.text === hrs + "h")
+    assert(big, "the big sleep number is shown (" + lib.PALETTE[pal].name + ", " + hrs + "h)")
+    const rb = ratio(big.textColor.hex, top); worstBig = Math.min(worstBig, rb)
+    assert(rb >= 3, lib.PALETTE[pal].name + " " + hrs + "h: the big number is " + rb.toFixed(2) + " to 1 on " + top)
+    for (const t of texts) if (t !== big) {
+      const r = ratio(t.textColor.hex, top); worstWords = Math.min(worstWords, r)
+      assert(r >= 4.5, lib.PALETTE[pal].name + " " + hrs + "h: \"" + t.text + "\" is " + r.toFixed(2) + " to 1 on " + top)
+    }
+    checked++
+  }
+  console.log("\n== contrast: " + checked + " plain widgets; worst big number " + worstBig.toFixed(2) + ", worst words " + worstWords.toFixed(2))
+}
 console.log("\nall checks passed")
 })().catch(e => { console.error(e); process.exit(1) })

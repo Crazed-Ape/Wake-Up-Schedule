@@ -177,16 +177,19 @@ function pushRecent(list, min) {
 }
 
 // How each amount of sleep looks: 6 to 8 hours glow green from the left,
-// 5 and under warm up to red from the right.
+// 5 and under warm up to red from the right. `color` is for glows, borders and
+// fills; `text` is the same hue made light enough to read as words: 4.5:1 or
+// better on the dark sleep panel, and 3:1 or better for the iPhone's big number
+// on every palette (tests/test_sleep_colors.js checks both).
 var SLEEP_LOOK = {
-    8: { color: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
-    7: { color: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
-    6: { color: "#339936", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
-    5: { color: "#8b791d", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
-    4: { color: "#9e5c1a", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
-    3: { color: "#ab3f17", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
-    2: { color: "#b22215", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
-    1: { color: "#ba1212", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
+    8: { color: "#2cdd76", text: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
+    7: { color: "#2cba54", text: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
+    6: { color: "#339936", text: "#3eba41", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
+    5: { color: "#8b791d", text: "#bca327", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
+    4: { color: "#9e5c1a", text: "#e09041", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
+    3: { color: "#ab3f17", text: "#ea8864", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
+    2: { color: "#b22215", text: "#ef847b", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
+    1: { color: "#ba1212", text: "#f38181", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
 };
 
 function sleepLook(hours) {
@@ -727,8 +730,10 @@ const DAY_NAMES = TL.DAY_NAMES
 // The six title-bar colours from the desktop widget: hue, saturation, lightness, and a name for the menu.
 const PALETTE = TL.PALETTE.map(c => ({ name: c.name[0].toUpperCase() + c.name.slice(1), h: c.h, s: c.s, l: c.l }))
 
-// The colour of each amount of sleep: green for 6 to 8 hours, warming to red below.
-const SLEEP_COLORS = Object.fromEntries(Object.keys(TL.SLEEP_LOOK).map(h => [h, TL.SLEEP_LOOK[h].color]))
+// The colour of each amount of sleep: green for 6 to 8 hours, warming to red below. The widget
+// shows it as the big number, so it takes the light take on each colour made for words (3:1 or
+// better on every palette; the deep one is for glows on the desktop).
+const SLEEP_COLORS = Object.fromEntries(Object.keys(TL.SLEEP_LOOK).map(h => [h, TL.SLEEP_LOOK[h].text]))
 const ALARM_COLOR = "#6ee7b7"
 const MOON_COLOR = "#f5d97a"
 
@@ -1053,7 +1058,7 @@ function theme(s) {
     top: new Color(hslHex(c.h, c.s - 9, c.l - 18)),
     bottom: new Color(hslHex(c.h, c.s - 9, c.l - 28)),
     accent: new Color(hslHex(c.h, 72, 67)),
-    soft: new Color(hslHex(c.h, 34, 62)),
+    soft: new Color(hslHex(c.h, 34, 66)),     // 4.5:1 or better on every palette's gradient
     text: new Color("#f0f0f8"),
     dim: new Color(DIM_TEXT),             // the dimmest words (see the backgrounds, below)
   }
@@ -1079,13 +1084,16 @@ const bgName = kind => TL.BACKGROUNDS[TL.backgroundIndex(kind)].name
 // Words stay readable over the picture: it sits on a darker gradient than the plain widget's, the
 // soft-coloured words get lighter (theme), and the background is toned down where it would be brighter
 // than `cap` over more than 1% of the picture. The cap is the brightest backing the grey words
-// (DIM_TEXT, the dimmest words on a widget) can have and keep a contrast of 4.5 to 1.
-const DIM_TEXT = "#9ca3af"
+// (DIM_TEXT, the dimmest words on a widget) can have and keep a contrast of 4.5 to 1. The grey was
+// lightened so it also reads at 4.5 to 1 on the plain Yellow and Green gradients; the cap stays
+// where the old grey put it, so saved pictures keep their look and the new grey has room to spare.
+const DIM_TEXT = "#b4bac4"
+const CAP_GREY = "#9ca3af"
 function relLum(hex) {
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))
   return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
 }
-const BG_CAP = (relLum(DIM_TEXT) + 0.05) / 4.5 - 0.05
+const BG_CAP = (relLum(CAP_GREY) + 0.05) / 4.5 - 0.05
 
 // What the picture shows, or null when the background is off.
 function bgLook(s) {

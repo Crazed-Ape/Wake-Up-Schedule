@@ -29,8 +29,10 @@ const DAY_NAMES = TL.DAY_NAMES
 // The six title-bar colours from the desktop widget: hue, saturation, lightness, and a name for the menu.
 const PALETTE = TL.PALETTE.map(c => ({ name: c.name[0].toUpperCase() + c.name.slice(1), h: c.h, s: c.s, l: c.l }))
 
-// The colour of each amount of sleep: green for 6 to 8 hours, warming to red below.
-const SLEEP_COLORS = Object.fromEntries(Object.keys(TL.SLEEP_LOOK).map(h => [h, TL.SLEEP_LOOK[h].color]))
+// The colour of each amount of sleep: green for 6 to 8 hours, warming to red below. The widget
+// shows it as the big number, so it takes the light take on each colour made for words (3:1 or
+// better on every palette; the deep one is for glows on the desktop).
+const SLEEP_COLORS = Object.fromEntries(Object.keys(TL.SLEEP_LOOK).map(h => [h, TL.SLEEP_LOOK[h].text]))
 const ALARM_COLOR = "#6ee7b7"
 const MOON_COLOR = "#f5d97a"
 
@@ -355,7 +357,7 @@ function theme(s) {
     top: new Color(hslHex(c.h, c.s - 9, c.l - 18)),
     bottom: new Color(hslHex(c.h, c.s - 9, c.l - 28)),
     accent: new Color(hslHex(c.h, 72, 67)),
-    soft: new Color(hslHex(c.h, 34, 62)),
+    soft: new Color(hslHex(c.h, 34, 66)),     // 4.5:1 or better on every palette's gradient
     text: new Color("#f0f0f8"),
     dim: new Color(DIM_TEXT),             // the dimmest words (see the backgrounds, below)
   }
@@ -381,13 +383,16 @@ const bgName = kind => TL.BACKGROUNDS[TL.backgroundIndex(kind)].name
 // Words stay readable over the picture: it sits on a darker gradient than the plain widget's, the
 // soft-coloured words get lighter (theme), and the background is toned down where it would be brighter
 // than `cap` over more than 1% of the picture. The cap is the brightest backing the grey words
-// (DIM_TEXT, the dimmest words on a widget) can have and keep a contrast of 4.5 to 1.
-const DIM_TEXT = "#9ca3af"
+// (DIM_TEXT, the dimmest words on a widget) can have and keep a contrast of 4.5 to 1. The grey was
+// lightened so it also reads at 4.5 to 1 on the plain Yellow and Green gradients; the cap stays
+// where the old grey put it, so saved pictures keep their look and the new grey has room to spare.
+const DIM_TEXT = "#b4bac4"
+const CAP_GREY = "#9ca3af"
 function relLum(hex) {
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))
   return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
 }
-const BG_CAP = (relLum(DIM_TEXT) + 0.05) / 4.5 - 0.05
+const BG_CAP = (relLum(CAP_GREY) + 0.05) / 4.5 - 0.05
 
 // What the picture shows, or null when the background is off.
 function bgLook(s) {

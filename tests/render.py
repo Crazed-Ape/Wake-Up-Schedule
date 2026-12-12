@@ -4,7 +4,7 @@ Run from the project folder:  python3 tests/render.py OUTDIR
 It copies the package to a temp folder first and drops the lines of main.qml marked "plasma-only",
 which need the real Plasma. Everything else is the shipped code. Needs: pip install PySide6-Essentials
 """
-import glob, json, os, shutil, sys, tempfile
+import glob, json, os, re, shutil, sys, tempfile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
 os.environ["QML_XHR_ALLOW_FILE_READ"] = "1"
@@ -434,6 +434,24 @@ S("cfg.liveSleepMode = 2"); check("mode 2 waits for the bedtime", S("liveSleep")
 S("cfg.liveSleepMode = 0"); at(23, 55); check("mode 0 never goes live", S("liveSleep"), False)
 S("cfg.liveSleepMode = 1"); at(5, 20); shot("17_live_30_minutes_left")
 at(14, 0); check("2 PM: the plan", S("liveSleep"), False); S("setSleepHours(8)")
+
+# ---- short sleep: the hours on the sleep panel stay readable as they turn red ----
+def big_count(h):
+    hits = find_all(lambda o: o.metaObject().className().startswith("QQuickText") and o.property("text") == str(h)
+                    and o.property("font").pixelSize() >= 30 and o.property("color").alpha() == 255)
+    return hits[0].property("color").name() if hits else None
+base = K("String(theme.bannerBase)")
+sleep_text = {int(h): c for h, c in re.findall(r'\n    (\d): \{ color: "#[0-9a-f]{6}", text: "(#[0-9a-f]{6})"',
+              open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../package/contents/code/timeline.js")).read())}
+worst_sleep = 99
+for h in (5, 4, 3, 2, 1):
+    S("setSleepHours(%d)" % h); wait(80)
+    seen = big_count(h)
+    check("%dh: the big number uses its light text colour" % h, seen, sleep_text.get(h))
+    worst_sleep = min(worst_sleep, contrast(seen, base))
+    if h == 2: shot("15a_short_sleep_2h")
+check("short sleep: the big number reads at 4.5:1 or better on the sleep panel, 5h down to 1h", worst_sleep >= 4.5, True)
+S("setSleepHours(8)")
 
 # ---- updates ----
 # This copy's version, from metadata.json (the stand-in Plasmoid in tests/stubs must say the same), and one after it.

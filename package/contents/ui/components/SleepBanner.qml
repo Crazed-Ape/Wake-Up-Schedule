@@ -105,13 +105,13 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 theme: banner.theme; store: banner.store
                 minutes: banner.live ? banner.store.nowMin : banner.store.bedtimeMin
-                size: 17; color: banner.look.color; periodColor: Qt.alpha(banner.look.color, 0.75)
+                size: 17; color: banner.look.text; periodColor: Qt.alpha(banner.look.text, 0.85)
             }
             Text {
                 visible: !banner.store.nightOff && fold.late
                 anchors.verticalCenter: parent.verticalCenter
                 text: TL.fmtDuration(fold.s.sleepIfNow)
-                color: banner.look.color
+                color: banner.look.text
                 font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(15)
             }
             Rectangle {
@@ -124,7 +124,7 @@ Item {
                     id: hrsText
                     anchors.centerIn: parent
                     text: (banner.live && banner.liveMinutes < 60 ? banner.liveMinutes + "m" : banner.shownHours + "h") + " sleep"
-                    color: banner.look.color
+                    color: banner.look.text
                     font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(10); font.weight: Font.DemiBold
                 }
             }
@@ -193,7 +193,7 @@ Item {
                     }
                     Text {
                         text: banner.live ? "LIVE" : "PLAN"
-                        color: banner.live ? banner.look.color : banner.theme.dim
+                        color: banner.live ? banner.look.text : banner.theme.dim
                         font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(10); font.weight: Font.Medium; font.letterSpacing: 1
                     }
                 }
@@ -236,7 +236,7 @@ Item {
                 ClockText {
                     theme: banner.theme; store: banner.store
                     minutes: banner.live ? banner.store.nowMin : banner.store.bedtimeMin
-                    size: 21; color: banner.look.color; periodColor: Qt.alpha(banner.look.color, 0.75)
+                    size: 21; color: banner.look.text; periodColor: Qt.alpha(banner.look.text, 0.85)
                 }
             }
 
@@ -298,7 +298,7 @@ Item {
                         id: count
                         // Live and under an hour left: the big number is minutes.
                         text: !banner.live ? banner.store.sleepHours : banner.liveMinutes < 60 ? banner.liveMinutes : banner.shownHours
-                        color: banner.look.color
+                        color: banner.look.text
                         font.family: banner.theme.bigFont; font.pixelSize: banner.theme.fs(34); font.weight: Font.Bold
                     }
                 }
@@ -309,7 +309,7 @@ Item {
                         text: !banner.live ? (banner.store.sleepHours === 1 ? "hour" : "hours")
                             : banner.liveMinutes < 60 ? "minutes"
                             : (banner.shownHours === 1 ? "hour " : "hours ") + (banner.liveMinutes % 60) + "m"
-                        color: banner.look.color
+                        color: banner.look.text
                         font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(12); font.weight: Font.DemiBold; font.letterSpacing: 1
                     }
                     Text {

@@ -158,6 +158,7 @@ tests/
   test_dst.js                   node tests/test_dst.js   (the nights the clocks change)
   test_try_api.js               node tests/test_try_api.js   (every shared name the browser try-out calls exists)
   test_backgrounds.js           node tests/test_backgrounds.js   (the try-out's and iPhone's backgrounds match shaders/ and build)
+  test_sleep_colors.js          node tests/test_sleep_colors.js   (the short-sleep words read on the sleep panel)
   settings_pages.py             python3 tests/settings_pages.py   (every settings page loads; stand-ins in settings_stubs/)
   render.py                     runs the real widget against stand-in Plasma modules, checks it, saves pictures
   stubs/                        those stand-ins
@@ -185,6 +186,7 @@ Running the tests (the Python ones need `pip install PySide6-Essentials`):
 node tests/test_timeline.js && node tests/test_version.js
 node tests/test_calendar.js && node tests/test_dst.js
 node tests/test_try_api.js && node tests/test_backgrounds.js
+node tests/test_sleep_colors.js
 python3 tests/render.py /tmp/wakeup-pictures
 python3 tests/settings_pages.py
 python3 tools/build_docs.py --check

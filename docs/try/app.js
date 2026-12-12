@@ -73,6 +73,7 @@ function ringOf(c) { return c.ring || hsl(c.h, c.s + 8, c.l + 22); }
 function paintSleep(hours) {
   var look = TL.sleepLook(hours), b = look.border, st = document.documentElement.style;
   st.setProperty("--sl-color", look.color);
+  st.setProperty("--sl-text", look.text);   // words: the same hue, light enough to read
   st.setProperty("--sl-border", "rgba(" + b[0] + "," + b[1] + "," + b[2] + "," + b[3] + ")");
   st.setProperty("--sl-glow", look.left ? "rgba(" + b[0] + "," + b[1] + "," + b[2] + "," + look.left.a + ")" : "rgba(" + b[0] + "," + b[1] + "," + b[2] + "," + (look.right.a * 0.6) + ")");
 }

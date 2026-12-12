@@ -134,11 +134,11 @@
 .hours button.sel { color: #fff; font-weight: 500; background: rgba(255,255,255,calc(.06 * var(--plate, 1))); }
 .sleeprow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .sleeprow .lab { font: 15px var(--mono); color: var(--label); }
-.sleeprow .big { font: 400 clamp(28px, 8.4vw, 34px)/1.15 "Nunito", var(--body); color: var(--sl-color); }
+.sleeprow .big { font: 400 clamp(28px, 8.4vw, 34px)/1.15 "Nunito", var(--body); color: var(--sl-text, var(--sl-color)); }
 .sleeprow .arrow { color: var(--c-accent); font-size: 24px; }
 .sleeprow .hrs { display: flex; align-items: center; gap: 8px; }
-.sleeprow .num { font: 700 46px "Poppins", var(--body); color: var(--sl-color); line-height: 1; }
-.sleeprow .unit { font: 15px var(--mono); color: var(--sl-color); line-height: 1.25; }
+.sleeprow .num { font: 700 46px "Poppins", var(--body); color: var(--sl-text, var(--sl-color)); line-height: 1; }
+.sleeprow .unit { font: 15px var(--mono); color: var(--sl-text, var(--sl-color)); line-height: 1.25; }
 .until { margin-top: 12px; background: rgba(255,255,255,calc(.06 * var(--plate, 1))); border-radius: 10px; padding: 9px 12px; font: 16px/1.4 var(--mono); color: var(--label); }
 .until b { color: var(--text); font-weight: 500; }
 .until::before { content: "●"; color: var(--c-accent); margin-right: 8px; font-size: 10px; vertical-align: 2px; }
@@ -246,8 +246,8 @@
 .banner .cmp { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-height: 44px; align-content: center;
   background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .banner .cmp .c-lab { font: 14px var(--mono); color: var(--label); }
-.banner .cmp .c-big { font: 400 24px/1.1 "Nunito", var(--body); color: var(--sl-color); }
-.banner .cmp .c-hrs { font: 600 13px var(--mono); color: var(--sl-color); border: 1px solid var(--sl-border); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.banner .cmp .c-big { font: 400 24px/1.1 "Nunito", var(--body); color: var(--sl-text, var(--sl-color)); }
+.banner .cmp .c-hrs { font: 600 13px var(--mono); color: var(--sl-text, var(--sl-color)); border: 1px solid var(--sl-border); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 .banner .cmp .c-note { font: 13px var(--mono); color: var(--caption); white-space: nowrap; }
 .banner .cmp .c-note:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .banner .fold, .banner .fold svg { transition: none; } }

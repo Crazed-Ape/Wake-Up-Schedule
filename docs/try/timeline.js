@@ -153,16 +153,19 @@ function pushRecent(list, min) {
 }
 
 // How each amount of sleep looks: 6 to 8 hours glow green from the left,
-// 5 and under warm up to red from the right.
+// 5 and under warm up to red from the right. `color` is for glows, borders and
+// fills; `text` is the same hue made light enough to read as words: 4.5:1 or
+// better on the dark sleep panel, and 3:1 or better for the iPhone's big number
+// on every palette (tests/test_sleep_colors.js checks both).
 var SLEEP_LOOK = {
-    8: { color: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
-    7: { color: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
-    6: { color: "#339936", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
-    5: { color: "#8b791d", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
-    4: { color: "#9e5c1a", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
-    3: { color: "#ab3f17", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
-    2: { color: "#b22215", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
-    1: { color: "#ba1212", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
+    8: { color: "#2cdd76", text: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
+    7: { color: "#2cba54", text: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
+    6: { color: "#339936", text: "#3eba41", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
+    5: { color: "#8b791d", text: "#bca327", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
+    4: { color: "#9e5c1a", text: "#e09041", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
+    3: { color: "#ab3f17", text: "#ea8864", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
+    2: { color: "#b22215", text: "#ef847b", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
+    1: { color: "#ba1212", text: "#f38181", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
 };
 
 function sleepLook(hours) {
