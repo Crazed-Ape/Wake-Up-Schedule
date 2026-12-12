@@ -62,7 +62,14 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: bar.updater.checkEverything()
             }
-            Tip { theme: bar.theme; shown: versionArea.containsMouse; text: bar.updater.checkTip }
+            Press {
+                id: versionPress
+                theme: bar.theme; ringInset: -5
+                name: "Check for updates"
+                description: version.text
+                onActivated: bar.updater.checkEverything()
+            }
+            Tip { theme: bar.theme; shown: versionArea.containsMouse || versionPress.activeFocus; text: bar.updater.checkTip }
         }
 
         // ---- your clone has something newer (after a git pull) ----
@@ -96,6 +103,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: bar.confirmingClone = true
             }
+            Press { theme: bar.theme; ringRadius: 14; name: "Install from your clone"; onActivated: bar.confirmingClone = true }
         }
         Column {
             visible: bar.updater.cloneReady && bar.confirmingClone
@@ -146,6 +154,7 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: bar.confirming = true
             }
+            Press { theme: bar.theme; ringRadius: 14; name: "Update to v" + bar.updater.latest; onActivated: bar.confirming = true }
         }
         Column {
             visible: bar.updater.available && !bar.updater.cloneReady && bar.confirming

@@ -20,9 +20,18 @@ Item {
     property int minutes: 0
     property int bigStep: 30
     property int smallStep: 15
+    // What a screen reader calls the time field ("Event time", or the step's name).
+    property string name: "Time"
+    // Take the keyboard as soon as it opens (it was opened from the keyboard).
+    property bool takeFocus: false
 
     signal nudged(int delta)      // minutes later (+) or earlier (-)
     signal typed(int minutes)     // a clock time, minutes after midnight
+    signal escaped()              // Escape with nothing typed: the owner closes the editor
+
+    // Put the keyboard in the time field, with the cursor at the end.
+    function focusField() { input.forceActiveFocus(); input.cursorPosition = input.text.length }
+    Component.onCompleted: if (takeFocus) Qt.callLater(focusField)
 
     // Call when a limit stopped the change: the field blinks red.
     function refuse() { refusal.restart() }
@@ -56,6 +65,10 @@ Item {
                 font.family: editor.theme.numberFont; font.pixelSize: editor.theme.fs(15); font.weight: Font.DemiBold; font.variableAxes: ({ "wght": 600 })
                 selectByMouse: true
                 maximumLength: 9
+                activeFocusOnTab: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: editor.name + ", type a time"
+                Accessible.description: "Up and Down move it " + editor.smallStep + " minutes, Shift one minute. Enter sets it, Escape puts it back."
 
                 // True from your first keystroke until the time is set or put back.
                 property bool typing: false
@@ -73,7 +86,8 @@ Item {
                 onTextEdited: typing = true
                 onActiveFocusChanged: if (!activeFocus) commit()
                 onAccepted: commit()
-                Keys.onEscapePressed: { show(); focus = false }
+                // Escape puts back what you typed; with nothing typed, it closes the editor.
+                Keys.onEscapePressed: { if (typing) show(); else editor.escaped() }
                 Keys.onUpPressed: event => editor.nudged((event.modifiers & Qt.ShiftModifier) ? 1 : editor.smallStep)
                 Keys.onDownPressed: event => editor.nudged((event.modifiers & Qt.ShiftModifier) ? -1 : -editor.smallStep)
             }

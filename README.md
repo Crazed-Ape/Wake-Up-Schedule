@@ -64,6 +64,7 @@ About the check: once a day, when you open the card, the widget reads `package/m
 12. **The version line** at the bottom: click it to check your clone and GitHub. While the repo is private it can only check the clone, and says so.
 13. **Night off:** the switch under the event time takes the next night off (no bedtime, no alarm, the panel says "Off"). It switches itself back on once that event has passed. Right-click the widget for the same switch. For weekdays that never need a schedule, tick them under "Nights off" in the schedules list; the switch can still turn one of those on for a single night.
 14. **Restart the Plasma shell:** the circular-arrow button in the title bar, after a confirmation. Handy after installing an update.
+15. **From the keyboard:** Tab and Shift+Tab move through every button, row, switch and chip on the card, with a ring round the one you're on; Space or Enter presses it. On the event time or a step, it opens the editor with the cursor in the time field; Up and Down move the time, Escape closes it again. Left and Right change the hours of sleep. Ctrl+Z presses Undo while the message shows. A screen reader hears each part's name, role and state.
 
 ### Schedules
 
@@ -160,6 +161,7 @@ tests/
   test_backgrounds.js           node tests/test_backgrounds.js   (the try-out's and iPhone's backgrounds match shaders/ and build)
   settings_pages.py             python3 tests/settings_pages.py   (every settings page loads; stand-ins in settings_stubs/)
   render.py                     runs the real widget against stand-in Plasma modules, checks it, saves pictures
+  a11y.py                       the same, from the keyboard only, reading what a screen reader would hear
   stubs/                        those stand-ins
 install.sh                      install, upgrade, remove
 ```
@@ -175,7 +177,7 @@ Where common changes go:
 5. **A setting:** an `<entry>` in `config/main.xml`, a `cfg_` line and a control on the settings page it belongs to (`config/Config*.qml`; never list a setting on a page that doesn't show it, since Apply writes back every `cfg_` property a page has), then read it as `root.cfg.name` in `main.qml`.
 6. **What the panel says:** `headline()` in `timeline.js`; how it's laid out: `CompactView.qml` (a new layout is one more `Component` there, one more name in `kind`, and one more line in the settings list).
 7. **Another background:** a `.frag` file in `shaders/` defining `vec4 paint(vec2 px)` (see `common.glsl` for what it gets), one line in `BACKGROUNDS` in `timeline.js`, then `python3 tools/build_shaders.py` and `python3 tools/build_docs.py`, which gives it to the try-out and the iPhone too.
-8. **A new part of the card:** a file in `ui/components/` that takes `theme` and `store`, placed in `FullView.qml`.
+8. **A new part of the card:** a file in `ui/components/` that takes `theme` and `store`, placed in `FullView.qml`. Anything clickable gets a `Press` beside its `MouseArea` (the same action, a name for screen readers), or `tests/a11y.py` fails.
 
 Releasing a version: raise `Version` in `package/metadata.json`, add to `CHANGELOG.md`, push to `main`. Installed copies see it at their next check.
 
@@ -186,6 +188,7 @@ node tests/test_timeline.js && node tests/test_version.js
 node tests/test_calendar.js && node tests/test_dst.js
 node tests/test_try_api.js && node tests/test_backgrounds.js
 python3 tests/render.py /tmp/wakeup-pictures
+python3 tests/a11y.py /tmp/wakeup-pictures
 python3 tests/settings_pages.py
 python3 tools/build_docs.py --check
 python3 tools/build_shaders.py --check

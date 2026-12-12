@@ -25,6 +25,7 @@ Item {
         theme: row.theme
         strong: true
         readOnly: row.readOnly
+        name: "Rename the event (" + row.store.liveEventLabel + ")"
         value: row.store.liveEventLabel
         onEdited: text => row.store.setEventLabel(text)
     }

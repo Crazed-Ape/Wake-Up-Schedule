@@ -90,6 +90,10 @@ QtObject {
     readonly property color fieldEdge: tone(-1, 58, 40)
     readonly property color rowSelected: tone(0, -5, 30, 0.07)
     readonly property color rowHover: tone(0, -5, 30, 0.035)
+    // The ring round the part the keyboard is on: near white, with a dark line outside it, so it
+    // shows at 3:1 or better on the card, the title bar and the light parts alike.
+    readonly property color focusRing: "#f0f0f8"
+    readonly property color focusHalo: "#06060f"
 
     // Text
     readonly property color text: "#f0f0f8"

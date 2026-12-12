@@ -56,6 +56,28 @@ Item {
             }
         }
     }
+    // From the keyboard: Left and Right (or Down and Up) take an hour off or add one; Home and End go
+    // to the least and the most.
+    function step(by) { var value = TL.clamp(selector.hours + by, TL.MIN_SLEEP, TL.MAX_SLEEP); if (value !== selector.hours) selector.picked(value) }
+    Press {
+        id: press
+        theme: selector.theme; ringInset: -4
+        role: Accessible.Slider
+        pressKeys: false
+        name: "Hours of sleep"
+        description: selector.hours + " hours planned. Left and Right change it."
+        value: selector.hours; from: TL.MIN_SLEEP; to: TL.MAX_SLEEP
+        Keys.onLeftPressed: selector.step(-1)
+        Keys.onDownPressed: selector.step(-1)
+        Keys.onRightPressed: selector.step(1)
+        Keys.onUpPressed: selector.step(1)
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Home) { selector.step(TL.MIN_SLEEP - selector.hours); event.accepted = true }
+            else if (event.key === Qt.Key_End) { selector.step(TL.MAX_SLEEP - selector.hours); event.accepted = true }
+        }
+        Accessible.onIncreaseAction: selector.step(1)
+        Accessible.onDecreaseAction: selector.step(-1)
+    }
     MouseArea {
         anchors.fill: parent
         anchors.margins: -4

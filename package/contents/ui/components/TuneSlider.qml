@@ -25,6 +25,11 @@ Item {
 
     implicitHeight: 22
     activeFocusOnTab: true
+    Accessible.role: Accessible.Slider
+    Accessible.name: label
+    Accessible.focusable: true
+    Accessible.onIncreaseAction: set(value + 1)
+    Accessible.onDecreaseAction: set(value - 1)
 
     readonly property real span: to - from
     function set(v) {

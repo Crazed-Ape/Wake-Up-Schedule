@@ -8,6 +8,11 @@ Item {
     required property var store
     // Counts up from midnight the first time the popup opens.
     property real shownMinutes: store.liveEventMin
+    // The editor was opened from the keyboard: it takes the keyboard, and gives it back to the
+    // event time when it closes.
+    property bool byKeyboard: false
+    function openByKeyboard() { byKeyboard = true; store.toggleEventEditor(); if (!store.editingEvent) pillPress.forceActiveFocus() }
+    function closeEditor() { if (store.editingEvent) store.toggleEventEditor(); pillPress.forceActiveFocus() }
 
     implicitHeight: column.implicitHeight + 30
     // Where the text sits, for the panel FullView puts behind it over a moving background.
@@ -66,7 +71,15 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: section.store.toggleEventEditor()
+                onClicked: { section.byKeyboard = false; section.store.toggleEventEditor() }
+            }
+            Press {
+                id: pillPress
+                theme: section.theme; ringRadius: 12
+                name: "Event time: " + section.store.clockLine(section.store.liveEventMin) + (section.store.status.eventIsToday ? " today" : " tomorrow")
+                description: section.store.editingEvent ? "Closes the editor" : "Opens the editor to change it"
+                checkable: true; checked: section.store.editingEvent
+                onActivated: section.openByKeyboard()
             }
         }
 
@@ -134,7 +147,14 @@ Item {
                     color: backArea.containsMouse ? section.theme.text : section.theme.accentSoft
                     font.family: section.theme.mono; font.pixelSize: section.theme.fs(10)
                     MouseArea { id: backArea; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: section.store.clearOwnTime() }
-                    Tip { theme: section.theme; shown: backArea.containsMouse; text: "Drop your time and go back to what the calendar says" }
+                    Press {
+                        id: backPress
+                        theme: section.theme; ringInset: -5; ringRadius: 8
+                        name: "Use the calendar again"
+                        description: "Drops your time for this event"
+                        onActivated: { section.store.clearOwnTime(); pillPress.forceActiveFocus() }
+                    }
+                    Tip { theme: section.theme; shown: backArea.containsMouse || backPress.activeFocus; text: "Drop your time and go back to what the calendar says" }
                 }
             }
         }
@@ -201,8 +221,17 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: section.store.toggleNight()
             }
+            Press {
+                id: nightPress
+                theme: section.theme; ringRadius: 13
+                role: Accessible.CheckBox
+                name: "Schedule on for " + section.store.weekdayName(section.store.night.weekday)
+                description: nightSwitch.off && section.store.calendarOff ? "Off: the calendar has nothing. Turn on to use your own time." : nightSwitch.off ? "Off: a night off, no alarm" : "On"
+                checkable: true; checked: !nightSwitch.off
+                onActivated: section.store.toggleNight()
+            }
             Tip {
-                theme: section.theme; shown: nightArea.containsMouse
+                theme: section.theme; shown: nightArea.containsMouse || nightPress.activeFocus
                 text: section.store.ownTime ? "Drop your time for this event and go back to the calendar"
                     : nightSwitch.off && section.store.calendarOff ? "Use your own time (" + section.store.clockLine(section.store.eventMin) + ") for the next event. Change it above; the calendar takes over after it."
                     : nightSwitch.off ? "Turn the schedule back on for this one night" : "No wake-up needed? Take this one night off"
@@ -221,6 +250,9 @@ Item {
                     bigStep: section.store.eventSteps[0]; smallStep: section.store.eventSteps[1]
                     onNudged: delta => section.store.nudgeEvent(delta)
                     onTyped: minutes => section.store.setEvent(minutes)
+                    name: "Event time"
+                    takeFocus: section.byKeyboard
+                    onEscaped: section.closeEditor()
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -253,6 +285,12 @@ Item {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: section.store.setEvent(chip.modelData)
+                            }
+                            Press {
+                                theme: section.theme; ringRadius: 12
+                                name: "Use " + section.store.clockLine(chip.modelData)
+                                description: "A time used before"
+                                onActivated: section.store.setEvent(chip.modelData)
                             }
                         }
                     }

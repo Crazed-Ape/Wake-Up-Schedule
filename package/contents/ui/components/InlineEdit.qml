@@ -10,7 +10,16 @@ TextEdit {
     id: field
     property string value
     property int maxLines: 3
+    // What a screen reader calls it ("Rename Wake up", "Schedule name").
+    property string name
     signal edited(string text)
+
+    // Tab reaches it to rename from the keyboard, and Tab leaves it again (it doesn't type a tab).
+    activeFocusOnTab: !readOnly
+    Accessible.role: Accessible.EditableText
+    Accessible.name: name
+    Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+    Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
 
     wrapMode: TextEdit.Wrap
     selectByMouse: !readOnly

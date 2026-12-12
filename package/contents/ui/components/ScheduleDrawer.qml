@@ -46,7 +46,7 @@ Item {
                 readonly property bool current: index === drawer.store.activeIndex
                 readonly property var item: { drawer.store.revision; return current ? drawer.store.snapshot() : drawer.store.schedules[index] }
                 readonly property var colour: TL.colorAt(item.color, drawer.store.customColors)
-                width: parent.width; height: 46; radius: 9
+                width: parent.width; height: 52; radius: 9
                 color: current ? drawer.theme.rowSelected : entryArea.containsMouse ? drawer.theme.rowHover : "transparent"
                 border.width: 1; border.color: current ? drawer.theme.line : "transparent"
 
@@ -56,6 +56,14 @@ Item {
                     hoverEnabled: true
                     cursorShape: entry.current ? Qt.ArrowCursor : Qt.PointingHandCursor
                     onClicked: drawer.store.switchTo(entry.index)
+                }
+                Press {
+                    theme: drawer.theme; ringInset: 1; ringRadius: 9
+                    readonly property string title: entry.item.title.replace(/\n/g, " ") || "(no title)"
+                    name: title + ", " + drawer.store.clockLine(entry.item.eventMin)
+                    description: entry.current ? "Showing now" : "Switch to it"
+                    checkable: true; checked: entry.current
+                    onActivated: drawer.store.switchTo(entry.index)
                 }
                 Rectangle {
                     x: 10; y: 9; width: 10; height: 10; radius: 5
@@ -91,11 +99,17 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: drawer.store.removeSchedule(entry.index)
                     }
-                    Tip { theme: drawer.theme; shown: removeArea.containsMouse; text: "Remove this schedule" }
+                    Press {
+                        id: removePress
+                        theme: drawer.theme; ringRadius: 11
+                        name: "Remove schedule " + (entry.item.title.replace(/\n/g, " ") || "(no title)")
+                        onActivated: drawer.store.removeSchedule(entry.index)
+                    }
+                    Tip { theme: drawer.theme; shown: removeArea.containsMouse || removePress.activeFocus; text: "Remove this schedule" }
                 }
                 // The days it switches itself on for.
                 Row {
-                    x: 28; y: 25
+                    x: 28; y: 26
                     spacing: 3
                     Repeater {
                         model: 7
@@ -103,7 +117,8 @@ Item {
                             id: chip
                             required property int index
                             readonly property bool on: entry.item.days.indexOf(index) >= 0
-                            width: 17; height: 15; radius: 4
+                            // 22 by 20, 25 apart: big enough to hit, and no 24-pixel target overlaps the next.
+                            width: 22; height: 20; radius: 5
                             color: on ? drawer.theme.buttonBg : "transparent"
                             border.width: 1; border.color: on ? drawer.theme.bright : chipArea.containsMouse ? drawer.theme.caption : drawer.theme.line
                             Text {
@@ -119,7 +134,16 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: drawer.store.toggleDay(entry.index, chip.index)
                             }
-                            Tip { theme: drawer.theme; shown: chipArea.containsMouse; text: (chip.on ? "Switches on for " : "Switch on for ") + TL.DAY_NAMES[chip.index] }
+                            Press {
+                                id: chipPress
+                                theme: drawer.theme; ringInset: -2; ringRadius: 6
+                                role: Accessible.CheckBox
+                                name: TL.DAY_NAMES[chip.index] + ", " + (entry.item.title.replace(/\n/g, " ") || "(no title)")
+                                description: "Switches this schedule on by itself"
+                                checkable: true; checked: chip.on
+                                onActivated: drawer.store.toggleDay(entry.index, chip.index)
+                            }
+                            Tip { theme: drawer.theme; shown: chipArea.containsMouse || chipPress.activeFocus; text: (chip.on ? "Switches on for " : "Switch on for ") + TL.DAY_NAMES[chip.index] }
                         }
                     }
                 }
@@ -150,7 +174,7 @@ Item {
                             id: offChip
                             required property int index
                             readonly property bool on: drawer.store.offDays.indexOf(index) >= 0
-                            width: 17; height: 15; radius: 4
+                            width: 22; height: 20; radius: 5
                             color: on ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
                             border.width: 1; border.color: on || offArea.containsMouse ? drawer.theme.caption : drawer.theme.line
                             Text {
@@ -166,7 +190,15 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: drawer.store.toggleOffDay(offChip.index)
                             }
-                            Tip { theme: drawer.theme; shown: offArea.containsMouse; text: (offChip.on ? "Every " : "Make every ") + TL.DAY_NAMES[offChip.index] + "'s event a night off" }
+                            Press {
+                                id: offPress
+                                theme: drawer.theme; ringInset: -2; ringRadius: 6
+                                role: Accessible.CheckBox
+                                name: "Night off every " + TL.DAY_NAMES[offChip.index]
+                                checkable: true; checked: offChip.on
+                                onActivated: drawer.store.toggleOffDay(offChip.index)
+                            }
+                            Tip { theme: drawer.theme; shown: offArea.containsMouse || offPress.activeFocus; text: (offChip.on ? "Every " : "Make every ") + TL.DAY_NAMES[offChip.index] + "'s event a night off" }
                         }
                     }
                 }

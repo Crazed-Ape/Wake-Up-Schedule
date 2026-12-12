@@ -16,6 +16,11 @@ Item {
 
     implicitWidth: 60; implicitHeight: 60
     activeFocusOnTab: true
+    Accessible.role: Accessible.Dial
+    Accessible.name: "Angle, " + Math.round(angle) + " degrees"
+    Accessible.focusable: true
+    Accessible.onIncreaseAction: set(angle + 1)
+    Accessible.onDecreaseAction: set(angle - 1)
 
     readonly property real r: Math.min(width, height) / 2
     readonly property real ringR: r - 7

@@ -106,8 +106,13 @@ Item {
 
     focus: true
     Keys.onEscapePressed: {
-        if (store.selectedIndex >= 0 || store.editingEvent || store.pickingColor || store.pickingBackground || store.managingSchedules) { store.clearSelection(); store.pickingColor = false; store.pickingBackground = false; store.managingSchedules = false }
+        // The keyboard comes back to the card itself, so it isn't left on a part that just closed.
+        if (store.selectedIndex >= 0 || store.editingEvent || store.pickingColor || store.pickingBackground || store.managingSchedules) { store.clearSelection(); store.pickingColor = false; store.pickingBackground = false; store.managingSchedules = false; view.forceActiveFocus() }
         else closeRequested()
+    }
+    // Ctrl+Z presses the message's Undo while it shows (a rename field's own Ctrl+Z comes first).
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Z && (event.modifiers & Qt.ControlModifier) && toast.canAct) { toast.act(); event.accepted = true }
     }
 
     // ---- saving a picture ----
@@ -248,6 +253,7 @@ Item {
                             iconPath: Icons.pin
                             on: view.pinned
                             tip: view.pinned ? "Pinned: stays open" : "Keep open"
+                            name: "Keep open"; toggle: true
                             onClicked: view.pinClicked()
                         }
                         CircleButton {
@@ -255,6 +261,7 @@ Item {
                             iconPath: Icons.drop
                             on: view.store.pickingColor
                             tip: "Colours"
+                            toggle: true
                             onClicked: view.store.pickingColor = !view.store.pickingColor
                         }
                         CircleButton {
@@ -262,6 +269,7 @@ Item {
                             iconPath: Icons.sparkle
                             on: view.store.pickingBackground
                             tip: "Background: pick one, and set how it moves"
+                            name: "Background"; toggle: true
                             onClicked: view.store.pickingBackground = !view.store.pickingBackground
                         }
                     }
@@ -343,6 +351,7 @@ Item {
                         selectedTextColor: view.theme.text
                         font.family: view.theme.titleFont; font.pixelSize: view.theme.fs(28); font.weight: Font.ExtraBold; font.variableAxes: ({ "wght": 800 })
                         onEdited: text => view.store.setTitle(text)
+                        name: "Schedule name"
                     }
                     // With more than one schedule saved: step through them.
                     Repeater {
@@ -372,7 +381,13 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: { view.forceActiveFocus(); view.store.switchTo((view.store.activeIndex + stepper.modelData + view.store.schedules.length) % view.store.schedules.length) }
                             }
-                            Tip { theme: view.theme; shown: stepArea.containsMouse; text: stepper.modelData < 0 ? "Previous schedule" : "Next schedule" }
+                            Press {
+                                id: stepPress
+                                theme: view.theme; ringRadius: 16
+                                name: stepper.modelData < 0 ? "Previous schedule" : "Next schedule"
+                                onActivated: view.store.switchTo((view.store.activeIndex + stepper.modelData + view.store.schedules.length) % view.store.schedules.length)
+                            }
+                            Tip { theme: view.theme; shown: stepArea.containsMouse || stepPress.activeFocus; text: stepper.modelData < 0 ? "Previous schedule" : "Next schedule" }
                         }
                     }
                     Row {
@@ -401,7 +416,17 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: { view.forceActiveFocus(); view.store.managingSchedules = !view.store.managingSchedules }
                     }
-                    Tip { theme: view.theme; target: setsLine; shown: setsArea.containsMouse; text: "Save, switch and remove schedules" }
+                    Press {
+                        id: setsPress
+                        theme: view.theme
+                        anchors.fill: setsLine
+                        name: "Schedules: save, switch and remove"
+                        description: parent.several ? "Schedule " + (view.store.activeIndex + 1) + " of " + view.store.schedules.length : ""
+                        role: Accessible.ButtonDropDown
+                        checkable: true; checked: view.store.managingSchedules
+                        onActivated: view.store.managingSchedules = !view.store.managingSchedules
+                    }
+                    Tip { theme: view.theme; target: setsLine; shown: setsArea.containsMouse || setsPress.activeFocus; text: "Save, switch and remove schedules" }
                 }
 
                 ScheduleDrawer {
@@ -502,8 +527,15 @@ Item {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: view.store.addStep()
                                 }
+                                Press {
+                                    id: addPress
+                                    theme: view.theme; ringRadius: 13
+                                    name: "Add a step"
+                                    description: view.store.canAdd ? "In the widest gap" : "No room left between the steps"
+                                    onActivated: view.store.addStep()
+                                }
                                 Tip {
-                                    theme: view.theme; shown: addArea.containsMouse
+                                    theme: view.theme; shown: addArea.containsMouse || addPress.activeFocus
                                     text: view.store.canAdd ? "Add a step in the widest gap" : "No room left between the steps"
                                 }
                             }

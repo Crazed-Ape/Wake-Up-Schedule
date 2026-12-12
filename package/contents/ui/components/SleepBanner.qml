@@ -204,8 +204,17 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: banner.preferPlan = !banner.preferPlan
                 }
+                Press {
+                    id: modePress
+                    theme: banner.theme; ringRadius: 12
+                    role: Accessible.CheckBox
+                    name: "Live sleep left"
+                    description: banner.live ? "On: the sleep left if you fell asleep now" : "Off: showing the plan"
+                    checkable: true; checked: banner.live
+                    onActivated: banner.preferPlan = !banner.preferPlan
+                }
                 Tip {
-                    theme: banner.theme; shown: modeArea.containsMouse
+                    theme: banner.theme; shown: modeArea.containsMouse || modePress.activeFocus
                     text: banner.live ? "Showing the sleep left if you fell asleep now. Click for the plan." : "Showing the plan. Click for the sleep left right now."
                 }
             }

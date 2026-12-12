@@ -77,7 +77,15 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: drawer.store.setPalette(orb.index)
                     }
-                    Tip { theme: drawer.theme; shown: orbArea.containsMouse; text: orb.colour.name ? orb.colour.name : "custom " + (orb.index - drawer.store.presetCount + 1) }
+                    Press {
+                        id: orbPress
+                        theme: drawer.theme; ringInset: -1; ringRadius: 16
+                        role: Accessible.RadioButton
+                        name: orb.colour.name ? orb.colour.name : "Custom colour " + (orb.index - drawer.store.presetCount + 1)
+                        checkable: true; checked: orb.current
+                        onActivated: drawer.store.setPalette(orb.index)
+                    }
+                    Tip { theme: drawer.theme; shown: orbArea.containsMouse || orbPress.activeFocus; text: orb.colour.name ? orb.colour.name : "custom " + (orb.index - drawer.store.presetCount + 1) }
                 }
             }
             Item {
@@ -97,7 +105,13 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: drawer.store.addCustomColor()
                 }
-                Tip { theme: drawer.theme; shown: addArea.containsMouse; text: "New colour, starting from this one" }
+                Press {
+                    id: addPress
+                    theme: drawer.theme; ringInset: 1; ringRadius: 14
+                    name: "New colour, starting from this one"
+                    onActivated: drawer.store.addCustomColor()
+                }
+                Tip { theme: drawer.theme; shown: addArea.containsMouse || addPress.activeFocus; text: "New colour, starting from this one" }
             }
         }
 
@@ -136,6 +150,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: drawer.store.removeCustomColor()
                 }
+                Press { theme: drawer.theme; ringInset: -5; name: "Remove this colour"; onActivated: drawer.store.removeCustomColor() }
             }
         }
         Text {

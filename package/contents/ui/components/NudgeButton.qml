@@ -31,6 +31,12 @@ Item {
             font.family: button.theme.mono; font.pixelSize: button.theme.fs(12); font.weight: Font.Medium
         }
     }
+    Press {
+        theme: button.theme
+        name: (button.amount < 0 ? "Earlier " : "Later ") + Math.abs(button.amount) + (Math.abs(button.amount) === 1 ? " minute" : " minutes")
+        ringRadius: 10
+        onActivated: button.nudged(button.amount)
+    }
     MouseArea {
         id: area
         anchors.fill: parent

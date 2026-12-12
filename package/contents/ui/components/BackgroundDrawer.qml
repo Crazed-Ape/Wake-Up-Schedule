@@ -160,7 +160,20 @@ Item {
                             drawer.edited("background", tile.info.id)
                         }
                     }
-                    Tip { theme: drawer.theme; shown: tileArea.containsMouse; text: tile.info.name + ": " + tile.info.blurb }
+                    Press {
+                        id: tilePress
+                        theme: drawer.theme; ringInset: -4; ringRadius: 12
+                        role: Accessible.RadioButton
+                        name: tile.isOff ? "No background" : tile.info.name + " background"
+                        description: tile.info.blurb
+                        checkable: true; checked: tile.current
+                        onActivated: {
+                            if (tile.isOff) { drawer.edited("showStars", false); return }
+                            if (!drawer.shown) drawer.edited("showStars", true)
+                            drawer.edited("background", tile.info.id)
+                        }
+                    }
+                    Tip { theme: drawer.theme; shown: tileArea.containsMouse || tilePress.activeFocus; text: tile.info.name + ": " + tile.info.blurb }
                 }
             }
         }

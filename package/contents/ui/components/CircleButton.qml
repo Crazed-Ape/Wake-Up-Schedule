@@ -10,6 +10,10 @@ Item {
     property bool on: false
     // A filled dot of this colour instead of the icon (the colours button).
     property color dot: "transparent"
+    // A button that stays on or off (the pin): a screen reader hears it as a toggle.
+    property bool toggle: false
+    // What a screen reader says: the tip, unless the tip changes with the state (the pin's does).
+    property string name: tip
     signal clicked()
 
     width: 26; height: 26
@@ -53,5 +57,12 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: button.clicked()
     }
-    Tip { theme: button.theme; text: button.tip; shown: area.containsMouse && !area.pressed }
+    Press {
+        id: press
+        theme: button.theme; name: button.name
+        ringInset: -3; ringRadius: 16
+        checkable: button.toggle; checked: button.on
+        onActivated: button.clicked()
+    }
+    Tip { theme: button.theme; text: button.tip; shown: (area.containsMouse && !area.pressed) || press.activeFocus }
 }

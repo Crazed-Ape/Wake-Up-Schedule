@@ -28,5 +28,11 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: fb.clicked()
     }
-    Tip { theme: fb.theme; shown: fbArea.containsMouse; text: fb.open ? "Fold to one row" : "Show the whole box" }
+    Press {
+        id: press
+        theme: fb.theme; ringRadius: 14
+        name: fb.open ? "Fold the sleep box to one row" : "Show the whole sleep box"
+        onActivated: fb.clicked()
+    }
+    Tip { theme: fb.theme; shown: fbArea.containsMouse || press.activeFocus; text: fb.open ? "Fold to one row" : "Show the whole box" }
 }

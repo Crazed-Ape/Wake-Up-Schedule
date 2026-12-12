@@ -6,6 +6,8 @@ Item {
     required property var theme
     property string text
     property bool strong: false
+    // What a screen reader says, when the words on the button aren't enough alone.
+    property string name: text
     signal clicked()
 
     width: label.implicitWidth + 22; height: 25
@@ -37,4 +39,5 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: button.clicked()
     }
+    Press { theme: button.theme; name: button.name; ringRadius: 9; onActivated: button.clicked() }
 }

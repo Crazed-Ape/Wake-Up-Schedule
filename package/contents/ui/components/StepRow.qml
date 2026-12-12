@@ -17,7 +17,10 @@ Item {
     readonly property bool inRoutine: store.status.phase === "routine" && !store.nightOff && !exporting
     readonly property bool past: inRoutine && index < store.status.nextIndex
     readonly property bool isNext: inRoutine && index === store.status.nextIndex
-    readonly property bool lit: hover.hovered || selected
+    // Lit while the pointer is on it, it's open, or the keyboard is on it or one of its parts.
+    readonly property bool lit: hover.hovered || selected || rowPress.activeFocus || removePress.activeFocus || name.activeFocus
+    // The editor was opened from the keyboard: it takes the keyboard, and gives it back when it closes.
+    property bool byKeyboard: false
 
     width: parent ? parent.width : 0
     implicitHeight: column.implicitHeight
@@ -40,7 +43,16 @@ Item {
                 anchors.fill: parent
                 enabled: !row.exporting
                 cursorShape: Qt.PointingHandCursor
-                onClicked: { row.forceActiveFocus(); row.store.select(row.index) }
+                onClicked: { row.byKeyboard = false; row.forceActiveFocus(); row.store.select(row.index) }
+            }
+            Press {
+                id: rowPress
+                enabled: !row.exporting
+                theme: row.theme; ringInset: 2; ringRadius: 6
+                name: row.label + ", " + row.store.clockLine(row.store.clockBefore(row.before))
+                description: (row.isAlarm ? "The alarm. " : "") + (row.selected ? "Closes its editor" : "Opens its editor to move it")
+                checkable: true; checked: row.selected
+                onActivated: { row.byKeyboard = true; row.store.select(row.index); if (!row.selected) rowPress.forceActiveFocus() }
             }
 
             GlossDot {
@@ -61,6 +73,7 @@ Item {
                 theme: row.theme
                 strong: row.isAlarm
                 readOnly: row.exporting
+                name: "Rename " + row.label
                 value: row.label
                 opacity: row.past ? 0.45 : 1
                 onEdited: text => row.store.setStepLabel(row.index, text)
@@ -91,11 +104,19 @@ Item {
                     MouseArea {
                         id: removeArea
                         anchors.fill: parent; anchors.margins: -4
+                        // Only while it can be seen: an unseen button mustn't take a click.
+                        enabled: row.lit
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: row.store.removeStep(row.index)
                     }
-                    Tip { theme: row.theme; text: "Remove this step"; shown: removeArea.containsMouse }
+                    Press {
+                        id: removePress
+                        theme: row.theme; ringInset: -4; ringRadius: 12
+                        name: "Remove " + row.label
+                        onActivated: { var holder = row.parent; row.store.removeStep(row.index); if (holder) holder.forceActiveFocus() }
+                    }
+                    Tip { theme: row.theme; text: "Remove this step"; shown: removeArea.containsMouse || removePress.activeFocus }
                 }
                 ClockText {
                     theme: row.theme; store: row.store
@@ -129,6 +150,9 @@ Item {
                         bigStep: row.store.rowSteps[0]; smallStep: row.store.rowSteps[1]
                         onNudged: delta => { if (!row.store.nudgeStep(row.index, delta)) editor.refuse() }
                         onTyped: minutes => { if (!row.store.setStepClock(row.index, minutes)) editor.refuse() }
+                        name: row.label
+                        takeFocus: row.byKeyboard
+                        onEscaped: { row.store.clearSelection(); rowPress.forceActiveFocus() }
                     }
                     Item {
                         width: parent.width
@@ -174,8 +198,17 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: row.store.setRipple(!row.store.ripple)
                             }
+                            Press {
+                                id: followPress
+                                theme: row.theme; ringRadius: 12
+                                role: Accessible.CheckBox
+                                name: "Earlier steps follow"
+                                description: follow.on ? "On: the steps above keep their spacing" : "Off: only this step moves"
+                                checkable: true; checked: follow.on
+                                onActivated: row.store.setRipple(!row.store.ripple)
+                            }
                             Tip {
-                                theme: row.theme; shown: followArea.containsMouse
+                                theme: row.theme; shown: followArea.containsMouse || followPress.activeFocus
                                 text: follow.on ? "On: the steps above keep their spacing" : "Off: only this step moves"
                             }
                         }

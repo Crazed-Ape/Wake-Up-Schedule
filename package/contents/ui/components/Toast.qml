@@ -17,6 +17,13 @@ Rectangle {
         life.restart()
     }
     function dismiss() { life.stop(); opacity = 0 }
+    // Its button, from the keyboard (Ctrl+Z on the card) as from a click.
+    readonly property bool canAct: visible && action !== null && button.text !== ""
+    function act() { var run = toast.action; toast.dismiss(); if (run) run() }
+
+    // A screen reader reads it out when it shows.
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: label.text + (button.text ? ". " + button.text + " with Ctrl+Z" : "")
 
     width: row.implicitWidth + 24; height: row.implicitHeight + 14
     radius: 9
@@ -48,12 +55,21 @@ Rectangle {
                 anchors.fill: parent; anchors.margins: -6
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: { var run = toast.action; toast.dismiss(); if (run) run() }
+                onClicked: toast.act()
+            }
+            Press {
+                id: buttonPress
+                theme: toast.theme; ringInset: -5; ringRadius: 6
+                enabled: button.visible
+                name: button.text
+                onActivated: toast.act()
             }
         }
     }
     SequentialAnimation {
         id: life
+        // It waits while the pointer or the keyboard is on its button, so there's time to use it.
+        paused: running && (buttonArea.containsMouse || buttonPress.activeFocus)
         NumberAnimation { target: toast; property: "opacity"; to: 1; duration: 150 }
         PauseAnimation { id: stay; duration: 3200 }
         NumberAnimation { target: toast; property: "opacity"; to: 0; duration: 400 }
