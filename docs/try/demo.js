@@ -120,6 +120,28 @@
   var drift = 0;   // how far the event time has wandered from where it started, in minutes
   function folded() { return !!q(".banner.folded"); }
   async function unfold() { if (folded()) { await tap(function () { return q('.fold[data-a="fold"]'); }); await pause(rnd(900, 1700)); } }
+  // Picking colours or backgrounds. A run remembers what it has shown, so it never picks the same one twice,
+  // and how many second thoughts it has left. After each pick there is a chance (again) of a short look
+  // (gap, in ms) and then a different pick instead, as if that one didn't look right.
+  var KINDS = { color: ["color", "i"], bg: ["bg", "k"] };
+  function run(kind, again, most) {
+    var on = q('[data-a="' + KINDS[kind][0] + '"].on'), used = {};
+    if (on) used[on.dataset[KINDS[kind][1]]] = 1;
+    return { kind: kind, again: again, left: most, used: used };
+  }
+  async function choose(r, gap) {
+    var K = KINDS[r.kind];
+    for (;;) {
+      var k = pick(all('[data-a="' + K[0] + '"]:not(.off)').map(function (o) { return o.dataset[K[1]]; })
+        .filter(function (v) { return v !== undefined && v !== "" && !r.used[v]; }));
+      if (k === undefined) return;
+      r.used[k] = 1;
+      await tap(function () { return q('[data-a="' + K[0] + '"][data-' + K[1] + '="' + k + '"]'); });
+      if (r.left <= 0 || !chance(r.again)) return;
+      r.left--;
+      await pause(rnd(gap[0], gap[1]));
+    }
+  }
   var acts = {
     nudge: async function () {
       var d = pick([15, 15, -15, -15, 30, -30]);
@@ -161,9 +183,9 @@
       var open = function () { return q('[data-a="colors"]'); };
       if (!(await tap(open))) return;
       await pause(rnd(900, 1700));
+      var r = run("color", .25, 3);
       for (var n = chance(.35) ? 3 : chance(.6) ? 2 : 1; n > 0; n--) {
-        var c = pick(all('[data-a="color"]:not(.on)').map(function (o) { return o.dataset.i; }));
-        if (c !== undefined) await tap(function () { return q('[data-a="color"][data-i="' + c + '"]'); });
+        await choose(r, [600, 1400]);
         await pause(rnd(1300, 2800));
       }
       if (q('[data-a="colors"][aria-expanded="true"]')) await tap(open);
@@ -173,9 +195,9 @@
       var open = function () { return q('[data-a="bgs"]'); };
       if (!(await tap(open))) return;
       await pause(rnd(1000, 1900));
+      var r = run("bg", .25, 2);
       for (var n = chance(.4) ? 2 : 1; n > 0; n--) {
-        var k = pick(all('[data-a="bg"]:not(.on):not(.off)').map(function (b) { return b.dataset.k; }));
-        if (k) await tap(function () { return q('[data-a="bg"][data-k="' + k + '"]'); });
+        await choose(r, [900, 1500]);
         await pause(rnd(3000, 6000));
       }
       if (q('[data-a="bgs"][aria-expanded="true"]')) await tap(open);
@@ -263,13 +285,49 @@
     if (!(await touch(".sh-done", sheet))) await touch('[data-s="done"]', sheet);
     await beat();
   }
+  // A colour change: open the colours, pick one, and one time in twenty look for a moment and pick another
+  // instead (at most three times, never the same colour twice), then close them.
+  async function colourChange() {
+    if (!(await touch('[data-a="colors"]'))) return;
+    await beat(400, 800);
+    await choose(run("color", .05, 3), [500, 1200]);
+    await beat(600, 1100);
+    if (q('[data-a="colors"][aria-expanded="true"]')) { await touch('[data-a="colors"]'); await beat(); }
+  }
+  async function backgroundChange() {
+    if (!(await touch('[data-a="bgs"]'))) return;
+    await beat(400, 800);
+    var r = run("bg", 0, 0);
+    await choose(r);
+    if (chance(.1)) { await beat(900, 1200); await choose(r); }
+    await beat(800, 1200);
+    if (q('[data-a="bgs"][aria-expanded="true"]')) { await touch('[data-a="bgs"]'); await beat(); }
+  }
+  var clockFlip = async function () {
+    var was = q('[data-a="h24"]').textContent;
+    await touch('[data-a="h24"]'); await beat(750, 1200);
+    if (chance(.5) && spare(8000)) await putBack(async function () { var b = q('[data-a="h24"]'); if (b && b.textContent !== was) { await touch('[data-a="h24"]'); await beat(); } });
+  };
+  // A colour change goes next to the background six times in ten. Otherwise, and now and then as well, it
+  // happens on its own: early, right after the event time, or among the looks with the clock in between.
+  var paired = chance(.6), alone = !paired || chance(.2), aloneEarly = alone && chance(.5);
+  function looks() {
+    var set = async function () {
+      var before = paired && chance(.5);
+      if (before) await colourChange();
+      await backgroundChange();
+      if (paired && !before) await colourChange();
+    };
+    if (alone && !aloneEarly) return chance(.5) ? [colourChange, clockFlip, set] : [set, clockFlip, colourChange];
+    return shuffle([clockFlip, set]);
+  }
   var stepIsNew = function () { return all('[data-e="step"]').filter(function (n) { return n.value === TL.NEW_STEP_LABEL; }).pop(); };
   var parts = [
     // The event time: the card's starting point.
     [async function () {
       var d = pick([15, -15, 15, -15, 30, -30]);
       for (var n = chance(.4) ? 2 : 1; n > 0; n--) { if (await touch('[data-a="ev"][data-d="' + d + '"]')) drift += d; await beat(350, 900); }
-    }],
+    }].concat(aloneEarly ? [colourChange] : []),
     // Night off: no alarm for this one (put back on later).
     [toggle('[data-a="off"]', function () { return !!q('[data-a="off"].off'); })],
     // When to Sleep: the hours and LIVE or PLAN in either order, then folding the box (opened again later).
@@ -294,30 +352,9 @@
       made = stepIsNew();
       if (made) { await touch('[data-a="rm"][data-i="' + made.dataset.i + '"]'); await beat(500, 900); }
     }],
-    // The looks, back at the top: the clock, a colour, a background.
-    shuffle([
-      async function () {
-        var was = q('[data-a="h24"]').textContent;
-        await touch('[data-a="h24"]'); await beat(750, 1200);
-        if (chance(.5) && spare(8000)) await putBack(async function () { var b = q('[data-a="h24"]'); if (b && b.textContent !== was) { await touch('[data-a="h24"]'); await beat(); } });
-      },
-      async function () {
-        if (!(await touch('[data-a="colors"]'))) return;
-        await beat(400, 800);
-        for (var n = chance(.4) && spare(9000) ? 2 : 1; n > 0; n--) {
-          var c = pick(all('[data-a="color"]:not(.on)').map(function (o) { return o.dataset.i; }));
-          if (c !== undefined) { await touch('[data-a="color"][data-i="' + c + '"]'); await beat(600, 1100); }
-        }
-        if (q('[data-a="colors"][aria-expanded="true"]')) { await touch('[data-a="colors"]'); await beat(); }
-      },
-      async function () {
-        if (!(await touch('[data-a="bgs"]'))) return;
-        await beat(400, 800);
-        var k = pick(all('[data-a="bg"]:not(.on):not(.off)').map(function (b) { return b.dataset.k; }));
-        if (k) { await touch('[data-a="bg"][data-k="' + k + '"]'); await beat(800, 1200); }
-        if (q('[data-a="bgs"][aria-expanded="true"]')) { await touch('[data-a="bgs"]'); await beat(); }
-      }
-    ])
+    // The looks, back at the top: the clock, and one background every time (one time in ten a second one
+    // about 2 seconds later), with a colour changed just before or just after it six times in ten.
+    looks()
   ];
   if (chance(.5)) parts.splice(2, 0, parts.splice(1, 1)[0]);   // night off before or after the sleep box
   async function opening() {
