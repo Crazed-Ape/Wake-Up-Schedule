@@ -473,7 +473,7 @@ root.addEventListener("click", function (e) {
   else if (a === "fold") { change(function () { S.sleepFold = !S.sleepFold; }); focusAgain('[data-a="fold"].fold'); }
   else if (a === "live") { change(function () { S.live = !S.live; }, S.live ? "Live: under 8 hours left, shows the sleep you'd get now" : "Plan: always shows the plan"); focusAgain('[data-a="live"]'); }
   else if (a === "sleep") { change(function () { S.sleep = +t.dataset.n; }); focusAgain('[data-a="sleep"][data-n="' + t.dataset.n + '"]'); }
-  else if (a === "add") { var r = TL.addStep(S.steps); if (r) { change(function () { S.steps = r.steps; }, "Added a step. Tap its name to rename it."); var n = root.querySelector('[data-e="step"][data-i="' + r.index + '"]'); if (n) { n.focus(); n.select(); } } }
+  else if (a === "add") { var r = TL.addStep(S.steps); if (r) { change(function () { S.steps = r.steps; }, "Added a step. Tap its name to rename it."); var n = root.querySelector('[data-e="step"][data-i="' + r.index + '"]'); if (n && !PREVIEW) { n.focus(); n.select(); } } }
   else if (a === "rm") { var gone = S.steps[i].label, before = TL.copySteps(S.steps); change(function () { S.steps = TL.removeStep(S.steps, i); }); undoToast("Removed " + gone, function () { S.steps = before; }); }
   else if (a === "reset") { if (confirm("Start over with the example schedule?")) change(function () { S = fresh(); S.started = true; }, "Back to the example"); }
   else if (a === "edit-ev") openEditor("event", 0);
