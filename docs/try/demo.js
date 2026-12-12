@@ -220,70 +220,86 @@
 
   // ---------------------------------------------------------------- the opening tour
   // Every main thing the card does, in the order a new person would meet it: the event time first, then
-  // the night off and the sleep panel (either one first), the steps further down, and last, back at the top,
+  // the night off and the sleep box (either one first), the steps further down, and last, back at the top,
   // the looks (clock, colours, backgrounds). Within each part the order, the buttons and the amounts are
   // random, and the touches move at the usual pace; only the pauses are shorter, never more than 2 seconds.
+  // A switch it flips is put back only after something else has happened, never straight away, except now
+  // and then.
   var TOUR = 40000;
   function by(sel, from) { return function () { return q(sel, from); }; }
   function beat(a, b) { return pause(rnd(a || 300, b || 850)); }
   async function touch(sel, from) { return tap(by(sel, from), !!from); }
   function shuffle(list) { for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; } return list; }
   function spare(ms) { return played < TOUR - ms; }   // is there time left for an extra touch?
+  // Switches waiting to be put back. Each waits until at least one other thing has been done; one in ten
+  // is put back straight away instead.
+  var later = [];
+  async function putBack(fn) { if (chance(.1)) { await fn(); return; } later.push({ fn: fn, age: 0 }); }
+  async function settle(every) {
+    for (var i = 0; i < later.length; i++) {
+      var w = later[i];
+      if (every || (w.age > 0 && chance(.55))) {
+        later.splice(i, 1);
+        try { await w.fn(); } catch (e) { lift(); }
+        if (!every) return;
+        i--;
+      }
+    }
+  }
+  function toggle(sel, isOn) {   // flip a switch, and later flip it back if it is still flipped
+    return async function () {
+      var was = isOn();
+      if (!(await touch(sel))) return;
+      await beat(650, 1200);
+      await putBack(async function () { if (isOn() !== was) { await touch(sel); await beat(); } });
+    };
+  }
   async function sheetEdit() {
     if (!sheet || !sheet.hasAttribute("open")) return;
     await beat(500, 1000);
-    var d = pick([5, -5, 15, -15]);
+    var d = pick([5, -5, 15, -15, 10, -10].filter(function (v) { return q('[data-s="nudge"][data-d="' + v + '"]', sheet); }));
+    if (d === undefined) d = pick([5, -5]);
     for (var n = chance(.5) && spare(16000) ? 2 : 1; n > 0; n--) { await touch('[data-s="nudge"][data-d="' + d + '"]', sheet); await beat(400, 1000); }
-    if (chance(.35) && spare(14000)) {
-      var b = q('[data-s="back"]', sheet);
-      if (b && !b.hidden && !b.disabled) { await touch('[data-s="back"]', sheet); await beat(400, 900); }
-    }
     if (!(await touch(".sh-done", sheet))) await touch('[data-s="done"]', sheet);
     await beat();
   }
-  var editInTop = chance(.35);   // the time editor opens from the big time or from one of the steps
+  var stepIsNew = function () { return all('[data-e="step"]').filter(function (n) { return n.value === TL.NEW_STEP_LABEL; }).pop(); };
   var parts = [
     // The event time: the card's starting point.
     [async function () {
       var d = pick([15, -15, 15, -15, 30, -30]);
       for (var n = chance(.4) ? 2 : 1; n > 0; n--) { if (await touch('[data-a="ev"][data-d="' + d + '"]')) drift += d; await beat(350, 900); }
-      if (editInTop && (await touch('.pill[data-a="edit-ev"]'))) await sheetEdit();
     }],
-    // Night off: no alarm for this one, then back on.
-    [async function () { await touch('[data-a="off"]'); await beat(900, 1400); if (q('[data-a="off"].off')) { await touch('[data-a="off"]'); await beat(); } }],
-    // When to Sleep: the hours, LIVE or PLAN, and folding the panel.
+    // Night off: no alarm for this one (put back on later).
+    [toggle('[data-a="off"]', function () { return !!q('[data-a="off"].off'); })],
+    // When to Sleep: the hours and LIVE or PLAN in either order, then folding the box (opened again later).
     shuffle([
       async function () {
-        await unfold();
         var now = q('[data-a="sleep"].sel'), cur = now ? +now.dataset.n : 8;
         await touch('[data-a="sleep"][data-n="' + pick([5, 6, 7, 8].filter(function (v) { return v !== cur; })) + '"]'); await beat(600, 1100);
       },
       async function () {
-        await unfold();
+        var was = q('[data-a="live"].on');
         await touch('[data-a="live"]'); await beat(650, 1150);
-        if (chance(.5) && spare(20000)) { await touch('[data-a="live"]'); await beat(); }
-      },
-      async function () { await touch('.fold[data-a="fold"]'); await beat(650, 1150); if (folded()) { await touch('.fold[data-a="fold"]'); await beat(); } }
-    ]),
-    // The steps: change one's time, and add one and take it away again.
-    shuffle([
-      async function () {
-        if (editInTop) return;
-        var n = all('[data-a="edit-step"]').length;
-        if (await touch('[data-a="edit-step"][data-i="' + Math.floor(Math.random() * Math.max(1, n)) + '"]')) await sheetEdit();
-      },
-      async function () {
-        if (!(await touch('[data-a="add"]'))) return;
-        await beat(600, 1100);
-        var made = all('[data-e="step"]').filter(function (n) { return n.value === TL.NEW_STEP_LABEL; }).pop();
-        if (made) { await touch('[data-a="rm"][data-i="' + made.dataset.i + '"]'); await beat(500, 900); }
+        if (chance(.5)) await putBack(async function () { if (!!q('[data-a="live"].on') !== !!was) { await unfold(); await touch('[data-a="live"]'); await beat(); } });
       }
-    ]),
+    ]).concat([toggle('.fold[data-a="fold"]', folded)]),
+    // The steps: add one, change a step's time (often the new one's), then take the new one away.
+    [async function () {
+      if (!(await touch('[data-a="add"]'))) return;
+      await beat(500, 1000);
+      var made = stepIsNew(), n = all('[data-a="edit-step"]').length;
+      var i = made && chance(.6) ? +made.dataset.i : Math.floor(Math.random() * Math.max(1, n));
+      if (await touch('[data-a="edit-step"][data-i="' + i + '"]')) await sheetEdit();
+      made = stepIsNew();
+      if (made) { await touch('[data-a="rm"][data-i="' + made.dataset.i + '"]'); await beat(500, 900); }
+    }],
     // The looks, back at the top: the clock, a colour, a background.
     shuffle([
       async function () {
+        var was = q('[data-a="h24"]').textContent;
         await touch('[data-a="h24"]'); await beat(750, 1200);
-        if (chance(.5) && spare(8000)) { await touch('[data-a="h24"]'); await beat(); }
+        if (chance(.5) && spare(8000)) await putBack(async function () { var b = q('[data-a="h24"]'); if (b && b.textContent !== was) { await touch('[data-a="h24"]'); await beat(); } });
       },
       async function () {
         if (!(await touch('[data-a="colors"]'))) return;
@@ -303,15 +319,18 @@
       }
     ])
   ];
-  if (chance(.5)) parts.splice(2, 0, parts.splice(1, 1)[0]);   // night off before or after the sleep panel
+  if (chance(.5)) parts.splice(2, 0, parts.splice(1, 1)[0]);   // night off before or after the sleep box
   async function opening() {
     brisk = true;
     for (var p = 0; p < parts.length; p++) {
       for (var i = 0; i < parts[p].length; i++) {
         try { await tidy(); await parts[p][i](); }
         catch (e) { lift(); }
+        await settle(false);   // only switches flipped before this last thing
+        later.forEach(function (w) { w.age++; });
       }
     }
+    await settle(true);
     // If the tour ran short, keep the screen moving until its time is up, then settle at the top.
     while (played < TOUR - 1500) {
       if (!(await swipe(heading * rnd(90, 170)))) heading = -heading;
