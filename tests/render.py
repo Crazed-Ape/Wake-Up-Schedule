@@ -35,10 +35,22 @@ shutil.copytree(os.path.join(here, "..", "package"), installed)
 tool = os.path.join(work, "bin", "kpackagetool6")
 open(tool, "w").write('#!/bin/sh\nfor a in "$@"; do last="$a"; done\nrm -rf "%s" && cp -r "$last" "%s"\n' % (installed, installed)); os.chmod(tool, 0o755)
 
+# A stand-in curl for the calendar download: it "downloads" https://example.invalid/NAME from
+# work/feeds/NAME, and fails (as curl -f does) for anything not there.
+feeds = os.path.join(work, "feeds"); os.makedirs(feeds)
+fake_curl = os.path.join(work, "bin", "curl")
+open(fake_curl, "w").write('#!/bin/sh\nout=""; url=""\nwhile [ $# -gt 0 ]; do case "$1" in -o) out="$2"; shift 2;; --max-time) shift 2;; -*) shift;; *) url="$1"; shift;; esac; done\n'
+                           '[ -f "%s/${url##*/}" ] || exit 22\ncp "%s/${url##*/}" "$out"\n' % (feeds, feeds)); os.chmod(fake_curl, 0o755)
+calendar_cache = os.path.join(home, ".cache", "wake-up-schedule")
+
 class FakeShell(QObject):
+    real_calendar = False   # set to run the calendar download for real, with the stand-in curl
+    calendar_runs = 0
     @Slot(str, result="QVariant")
     def run(self, command):
-        if "clone.sh" not in command: return {"code": 0, "out": "installed"}
+        if "wakeup-calendar" in command: self.calendar_runs += 1
+        if "clone.sh" not in command and not (self.real_calendar and "wakeup-calendar" in command):
+            return {"code": 0, "out": "installed"}
         env = {"HOME": home, "PATH": os.path.join(work, "bin") + ":" + os.environ["PATH"]}
         r = subprocess.run(command, shell=True, env=env, capture_output=True, text=True)
         return {"code": r.returncode, "out": r.stdout}
@@ -635,6 +647,34 @@ S("cfg.calendarFollow = true"); S("cfg.calendarMissing = 0"); wait(50)
 S("cfg.calendarFollow = false"); S("cfg.calendarMatch = ''"); wait(100)
 check("off again: my own time", (S("fromCalendar"), S("liveEventMin")), (False, 450))
 at(14, 0)
+
+# ---- the calendar's saved copy belongs to its link ----
+cal_ics = lambda title, h: "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:%s\nSUMMARY:%s\nDTSTART:%s\nEND:VEVENT\nEND:VCALENDAR\n" % (title, title, stamp(day, h, 0))
+for name, title, h in (("first.ics", "Opening", 9), ("third.ics", "Closing", 13)):
+    open(os.path.join(feeds, name), "w").write(cal_ics(title, h))
+cached = lambda: sorted(f for f in os.listdir(calendar_cache) if f.endswith(".ics")) if os.path.isdir(calendar_cache) else []
+titles = lambda: [t for t in F("events.map(e => e.title).sort().join('|')").split("|") if t]
+shell.real_calendar = True
+at(1, 41); S("cfg.calendarUrl = 'https://example.invalid/first.ics'"); S("cfg.calendarFollow = true"); wait(200)
+check("a calendar link downloads and is followed", (titles(), F("problem")), (["Opening"], ""))
+check("and its copy is kept", len(cached()), 1)
+S("cfg.calendarUrl = 'https://example.invalid/second.ics'"); wait(200)
+check("a new link that can't be reached doesn't fall back on the old link's calendar", (titles(), F("problem")), ([], "Couldn't reach the calendar yet"))
+check("and the old link's calendar isn't kept", cached(), [])
+S("cfg.calendarUrl = 'https://example.invalid/first.ics'"); wait(200)
+old = F("command()")
+F("busy = true")    # as if that download were still running
+S("cfg.calendarUrl = 'https://example.invalid/third.ics'"); wait(100)
+js(feed, "finish(%s, %s)" % (json.dumps(old), json.dumps("WUS-OK\n" + cal_ics("Opening", 9))))
+wait(200)
+check("a download that ends after the link changed is set aside, and the new link is read", (titles(), F("busy")), (["Closing"], False))
+runs = shell.calendar_runs; F("refresh()"); F("refresh()"); wait(200)
+check("a read asked for during another isn't lost", (shell.calendar_runs - runs, F("busy")), (2, False))
+S("cfg.calendarFollow = false"); wait(200)
+check("turning following off deletes the saved calendar", cached(), [])
+S("cfg.calendarFollow = true"); wait(200); S("cfg.calendarUrl = ''"); wait(200)
+check("and so does clearing the link", cached(), [])
+shell.real_calendar = False; S("cfg.calendarFollow = false"); at(14, 0)
 
 # ---- the nights the clocks change (only where they change on US dates; run with TZ=America/Denver) ----
 def banner_note():
