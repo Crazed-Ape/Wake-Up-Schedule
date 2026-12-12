@@ -266,6 +266,7 @@ Item {
                         }
                     }
                     Text {
+                        textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: "WAKE-UP SCHEDULE"
                         color: view.theme.bright
@@ -382,6 +383,7 @@ Item {
                         y: title.y + title.height + 6
                         spacing: 4
                         Text {
+                            textFormat: Text.PlainText
                             text: parent.parent.several ? "schedule " + (view.store.activeIndex + 1) + " of " + view.store.schedules.length : "schedules"
                             color: setsArea.containsMouse || view.store.managingSchedules ? view.theme.text : view.theme.accentSoft
                             font.family: view.theme.mono; font.pixelSize: view.theme.fs(10); font.letterSpacing: 0.6

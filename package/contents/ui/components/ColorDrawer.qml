@@ -125,6 +125,7 @@ Item {
                 onMoved: v => drawer.store.tuneCustomColor("l", v)
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.right: parent.right
                 text: "remove this colour"
                 color: removeArea.containsMouse ? drawer.theme.danger : drawer.theme.dim
@@ -139,6 +140,7 @@ Item {
             }
         }
         Text {
+            textFormat: Text.PlainText
             visible: !drawer.store.colorIsCustom
             text: "+ makes your own colour, with sliders"
             color: drawer.theme.dim

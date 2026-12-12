@@ -109,6 +109,7 @@ Item {
                 border.width: 1; border.color: input.reading < 0 ? editor.theme.danger : editor.theme.line
                 Text {
                     id: note
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: input.text.trim() === "" ? "type a time" : input.reading < 0 ? "not a time" : "Enter sets " + editor.store.clockLine(input.reading)
                     color: input.reading < 0 && input.text.trim() !== "" ? editor.theme.danger : editor.theme.label

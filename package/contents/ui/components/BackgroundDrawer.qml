@@ -50,11 +50,13 @@ Item {
         Item {   // heading: what this is, and where the background is heading
             width: parent.width; height: 14
             Text {
+                textFormat: Text.PlainText
                 text: "BACKGROUND"
                 color: drawer.theme.accentSoft
                 font.family: drawer.theme.mono; font.pixelSize: 10; font.letterSpacing: 1.2
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.right: parent.right
                 text: !drawer.shown ? "off" : TL.BACKGROUNDS[TL.backgroundIndex(drawer.kind)].name.toLowerCase() + " · " + TL.describeFlow(drawer.flow, drawer.angle)
                 color: drawer.theme.caption
@@ -120,6 +122,7 @@ Item {
                         }
                     }
                     Text {
+                        textFormat: Text.PlainText
                         anchors.bottom: parent.bottom; anchors.bottomMargin: 5
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width - 8
@@ -184,6 +187,7 @@ Item {
                     Tip { theme: drawer.theme; shown: dial.hovered; text: "Angle of the drift. Shift: no clicks. Double-click: 0°" }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.horizontalCenter: dial.horizontalCenter
                     text: Math.round(drawer.angle) + "°"
                     color: drawer.theme.label
@@ -235,6 +239,7 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             visible: !drawer.shaders
             width: parent.width
             wrapMode: Text.WordWrap

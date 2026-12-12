@@ -16,6 +16,7 @@ Rectangle {
         id: column
         width: parent.width
         Text {
+            textFormat: Text.PlainText
             x: 28; width: parent.width - 56
             topPadding: 16
             text: sheet.store.title

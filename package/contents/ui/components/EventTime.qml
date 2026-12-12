@@ -71,12 +71,14 @@ Item {
         }
 
         Text {
+            textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             text: "EVENT TIME"
             color: section.theme.caption
             font.family: section.theme.mono; font.pixelSize: section.theme.fs(12); font.weight: Font.DemiBold; font.letterSpacing: 1.6
         }
         Text {
+            textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             text: (section.store.status.eventIsToday ? "today" : "tomorrow") + " · in " + section.store.duration(section.store.status.untilEvent)
             color: section.theme.accentSoft
@@ -85,6 +87,7 @@ Item {
         // Where tonight's time comes from, while a calendar is followed (Settings > Calendar).
         Text {
             id: calLine
+            textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             visible: section.store.calendarWanted
             readonly property var ev: section.store.calEvent
@@ -122,6 +125,7 @@ Item {
                 anchors.centerIn: parent
                 spacing: 8
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: section.store.ownTime ? "Your time, this once \u00b7 " + section.store.dayWord(section.store.ownTime.at) + " " + section.store.clockLine(section.store.ownTime.min) : ""
                     color: section.theme.text
@@ -129,6 +133,7 @@ Item {
                 }
                 Text {
                     id: backText
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: "\u2715 use calendar"
                     color: backArea.containsMouse ? section.theme.text : section.theme.accentSoft
@@ -146,6 +151,7 @@ Item {
             Repeater {
                 model: section.store.upcomingEvents
                 Text {
+                    textFormat: Text.PlainText
                     required property var modelData
                     anchors.horizontalCenter: parent.horizontalCenter
                     readonly property date when: new Date(modelData.start)
@@ -186,6 +192,7 @@ Item {
                     }
                 }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: nightSwitch.off && section.store.calendarOff ? "Night off \u00b7 calendar has nothing \u00b7 use my time"
                         : nightSwitch.off ? "Night off \u00b7 no alarm for " + section.store.weekdayName(section.store.night.weekday)
@@ -227,6 +234,7 @@ Item {
                     visible: section.store.otherRecentEvents.length > 0
                     spacing: 6
                     Text {
+                        textFormat: Text.PlainText
                         anchors.verticalCenter: parent.verticalCenter
                         text: "used before"
                         color: section.theme.dim
@@ -242,6 +250,7 @@ Item {
                             border.width: 1; border.color: chipArea.containsMouse ? section.theme.bright : section.theme.line
                             Text {
                                 id: chipText
+                                textFormat: Text.PlainText
                                 anchors.centerIn: parent
                                 text: section.store.clockLine(chip.modelData)
                                 color: chipArea.containsMouse ? section.theme.text : section.theme.label

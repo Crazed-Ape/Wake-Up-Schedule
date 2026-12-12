@@ -36,6 +36,7 @@ Item {
         // ---- the version, which is also the "check now" button ----
         Text {
             id: version
+            textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !bar.updater.available && !bar.updater.cloneReady && bar.updater.state !== "updated" && bar.updater.state !== "updating"
             color: versionArea.containsMouse ? bar.theme.label : bar.theme.dim
@@ -82,6 +83,7 @@ Item {
                 spacing: 6
                 PathIcon { anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; path: Icons.up; color: bar.theme.alarm }
                 Text {
+                    textFormat: Text.PlainText
                     text: bar.updater.cloneVersion !== bar.updater.installed
                           ? "Install v" + bar.updater.cloneVersion + " from your clone  (you have v" + bar.updater.installed + ")"
                           : "Your clone has changes: install them"
@@ -102,6 +104,7 @@ Item {
             width: parent.width
             spacing: 7
             Text {
+                textFormat: Text.PlainText
                 x: 28; width: parent.width - 56
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
@@ -134,6 +137,7 @@ Item {
                 spacing: 6
                 PathIcon { anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; path: Icons.up; color: bar.theme.alarm }
                 Text {
+                    textFormat: Text.PlainText
                     text: "Update to v" + bar.updater.latest + "  (you have v" + bar.updater.installed + ")"
                     color: bar.theme.alarmLabel
                     font.family: bar.theme.mono; font.pixelSize: bar.theme.fs(10); font.weight: Font.Medium
@@ -152,6 +156,7 @@ Item {
             width: parent.width
             spacing: 7
             Text {
+                textFormat: Text.PlainText
                 x: 28; width: parent.width - 56
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
@@ -171,6 +176,7 @@ Item {
 
         // ---- installing, and after ----
         Text {
+            textFormat: Text.PlainText
             anchors.horizontalCenter: parent.horizontalCenter
             visible: bar.updater.state === "updating"
             text: "Downloading and installing v" + bar.updater.latest + "…"
@@ -182,6 +188,7 @@ Item {
             width: parent.width
             spacing: 7
             Text {
+                textFormat: Text.PlainText
                 x: 28; width: parent.width - 56
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap

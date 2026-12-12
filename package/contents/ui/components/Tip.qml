@@ -53,6 +53,7 @@ Item {
         border.width: 1; border.color: tip.theme.line
         Text {
             id: label
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             width: Math.min(Math.ceil(natural.advanceWidth) + 1, tip.maxWidth)
             wrapMode: Text.WordWrap

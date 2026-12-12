@@ -32,6 +32,7 @@ Item {
         }
     }
     Text {
+        textFormat: Text.PlainText
         x: 48
         anchors.verticalCenter: parent.verticalCenter
         text: connector.holdsNow

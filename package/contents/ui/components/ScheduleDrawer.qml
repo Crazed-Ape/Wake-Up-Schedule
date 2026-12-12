@@ -63,6 +63,7 @@ Item {
                     border.width: 1; border.color: Qt.hsla(entry.colour.h / 360, entry.colour.s / 100, Math.min(1, entry.colour.l / 100 + 0.25), 1)
                 }
                 Text {
+                    textFormat: Text.PlainText
                     x: 28; y: 5
                     width: time.x - x - 8
                     text: entry.item.title.replace(/\n/g, " ") || "(no title)"
@@ -72,6 +73,7 @@ Item {
                 }
                 Text {
                     id: time
+                    textFormat: Text.PlainText
                     anchors.right: remove.visible ? remove.left : parent.right; anchors.rightMargin: 10
                     y: 5
                     text: drawer.store.clockLine(entry.item.eventMin)
@@ -107,6 +109,7 @@ Item {
                             color: on ? drawer.theme.buttonBg : "transparent"
                             border.width: 1; border.color: on ? drawer.theme.bright : chipArea.containsMouse ? drawer.theme.caption : drawer.theme.line
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.centerIn: parent
                                 text: TL.DAY_LETTERS[chip.index]
                                 color: chip.on ? drawer.theme.text : drawer.theme.dim
@@ -136,6 +139,7 @@ Item {
                 x: 10; anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Nights off"
                     color: drawer.theme.label
@@ -154,6 +158,7 @@ Item {
                             color: on ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
                             border.width: 1; border.color: on || offArea.containsMouse ? drawer.theme.caption : drawer.theme.line
                             Text {
+                                textFormat: Text.PlainText
                                 anchors.centerIn: parent
                                 text: TL.DAY_LETTERS[offChip.index]
                                 color: offChip.on ? drawer.theme.text : drawer.theme.dim
@@ -191,6 +196,7 @@ Item {
         }
         Item { width: 1; height: 2 }
         Text {
+            textFormat: Text.PlainText
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap

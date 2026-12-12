@@ -41,6 +41,8 @@ PlasmoidItem {
     preferredRepresentation: inPanel ? compactRepresentation : fullRepresentation
     activationTogglesExpanded: false
     hideOnWindowDeactivate: !pinned
+    // Plain text: the sub text carries the calendar's event title, which anyone who sends an invite writes.
+    toolTipTextFormat: Text.PlainText
     toolTipMainText: schedule.schedules.length > 1 ? schedule.title.replace(/\n/g, " ") + " (" + (schedule.activeIndex + 1) + " of " + schedule.schedules.length + ")" : "Wake-Up Schedule"
     toolTipSubText: (schedule.nightOff ? schedule.headline.long : schedule.headline.long + "\n" + schedule.liveEventLabel + " at " + schedule.clockLine(schedule.liveEventMin) + (schedule.ownTime ? " (your time, this once)" : schedule.fromCalendar ? " (from your calendar)" : ""))
                     + (updates.cloneReady ? "\nYour clone has a newer copy to install" : updates.available ? "\nVersion " + updates.latest + " is available" : "")

@@ -14,12 +14,14 @@ Row {
     readonly property var parts: store.clock(minutes)
     Text {
         id: digits
+        textFormat: Text.PlainText
         text: clock.parts.text
         color: clock.color
         font.family: clock.theme.numberFont; font.pixelSize: clock.size; font.weight: Font.DemiBold; font.variableAxes: ({ "wght": 600 })
         font.letterSpacing: 0.2
     }
     Text {
+        textFormat: Text.PlainText
         visible: text !== ""
         text: clock.parts.period
         color: clock.periodColor

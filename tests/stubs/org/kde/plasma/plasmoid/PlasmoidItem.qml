@@ -8,6 +8,7 @@ Item {
     property bool hideOnWindowDeactivate: true
     property string toolTipMainText
     property string toolTipSubText
+    property int toolTipTextFormat: Text.AutoText
     property alias fullItem: fullLoader.item
     property alias compactItem: compactLoader.item
     property real panelThickness: 50

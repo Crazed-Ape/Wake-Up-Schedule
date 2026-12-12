@@ -16,6 +16,7 @@ Item {
 
     Text {
         id: name
+        textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         width: 70
         text: slider.label

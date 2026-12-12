@@ -134,6 +134,7 @@ Item {
                         width: parent.width
                         height: 20
                         Text {
+                            textFormat: Text.PlainText
                             x: 48
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.store.duration(row.before) + " before the event"
@@ -162,6 +163,7 @@ Item {
                                     color: follow.on ? row.theme.bright : row.theme.dim
                                 }
                                 Text {
+                                    textFormat: Text.PlainText
                                     text: follow.on ? "earlier steps follow" : "moves alone"
                                     color: follow.on ? row.theme.bright : row.theme.dim
                                     font.family: row.theme.mono; font.pixelSize: row.theme.fs(10)

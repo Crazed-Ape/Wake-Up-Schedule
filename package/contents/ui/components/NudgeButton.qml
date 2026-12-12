@@ -25,6 +25,7 @@ Item {
             GradientStop { position: 1; color: key.face }
         }
         Text {
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: (button.amount < 0 ? "−" : "+") + Math.abs(button.amount)
             color: area.containsMouse ? button.theme.text : button.theme.label

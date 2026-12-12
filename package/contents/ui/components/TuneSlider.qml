@@ -39,6 +39,7 @@ Item {
 
     Text {
         id: name
+        textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         width: 70
         text: slider.label
@@ -136,6 +137,7 @@ Item {
     }
     Text {
         id: valueText
+        textFormat: Text.PlainText
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         width: 40
         horizontalAlignment: Text.AlignRight

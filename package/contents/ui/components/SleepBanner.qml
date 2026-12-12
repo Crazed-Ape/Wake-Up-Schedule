@@ -95,6 +95,7 @@ Item {
             clip: true
             PathIcon { anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; boxWidth: 24; path: Icons.moon; filled: true; color: "#f5d97a" }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: banner.store.nightOff ? "Night off" : banner.live ? "Asleep now" : fold.late ? "Sleep now for" : "Asleep by"
                 color: banner.theme.accentSoft
@@ -108,6 +109,7 @@ Item {
                 size: 17; color: banner.look.color; periodColor: Qt.alpha(banner.look.color, 0.75)
             }
             Text {
+                textFormat: Text.PlainText
                 visible: !banner.store.nightOff && fold.late
                 anchors.verticalCenter: parent.verticalCenter
                 text: TL.fmtDuration(fold.s.sleepIfNow)
@@ -122,6 +124,7 @@ Item {
                 border.width: 1; border.color: Qt.alpha(banner.look.color, 0.6)
                 Text {
                     id: hrsText
+                    textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: (banner.live && banner.liveMinutes < 60 ? banner.liveMinutes + "m" : banner.shownHours + "h") + " sleep"
                     color: banner.look.color
@@ -129,6 +132,7 @@ Item {
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: banner.store.nightOff ? "no alarm needed"
                     : banner.live ? "" : fold.s.phase === "plan" ? "in " + TL.fmtDuration(fold.s.untilSleep)
@@ -159,6 +163,7 @@ Item {
                 spacing: 9
                 PathIcon { width: 22; height: 22; boxWidth: 24; path: Icons.moon; filled: true; color: "#f5d97a" }
                 Text {
+                    textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     text: "When to Sleep"
                     color: banner.theme.accent
@@ -192,6 +197,7 @@ Item {
                         }
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: banner.live ? "LIVE" : "PLAN"
                         color: banner.live ? banner.look.color : banner.theme.dim
                         font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(10); font.weight: Font.Medium; font.letterSpacing: 1
@@ -229,6 +235,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 Text {
+                    textFormat: Text.PlainText
                     text: banner.live ? "Asleep now" : "Asleep by"
                     color: banner.theme.accentSoft
                     font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(13); font.weight: Font.DemiBold; font.letterSpacing: 0.6
@@ -288,6 +295,7 @@ Item {
                         }
                     }
                     Text {
+                        textFormat: Text.PlainText
                         visible: banner.theme.fx
                         x: 0; y: 2.5
                         text: count.text
@@ -296,6 +304,7 @@ Item {
                     }
                     Text {
                         id: count
+                        textFormat: Text.PlainText
                         // Live and under an hour left: the big number is minutes.
                         text: !banner.live ? banner.store.sleepHours : banner.liveMinutes < 60 ? banner.liveMinutes : banner.shownHours
                         color: banner.look.color
@@ -306,6 +315,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Text {
+                        textFormat: Text.PlainText
                         text: !banner.live ? (banner.store.sleepHours === 1 ? "hour" : "hours")
                             : banner.liveMinutes < 60 ? "minutes"
                             : (banner.shownHours === 1 ? "hour " : "hours ") + (banner.liveMinutes % 60) + "m"
@@ -313,6 +323,7 @@ Item {
                         font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(12); font.weight: Font.DemiBold; font.letterSpacing: 1
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: "of sleep"
                         color: banner.theme.accentSoft
                         font.family: banner.theme.mono; font.pixelSize: banner.theme.fs(12); font.weight: Font.DemiBold; font.letterSpacing: 1

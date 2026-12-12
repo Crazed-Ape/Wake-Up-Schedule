@@ -148,6 +148,7 @@ Item {
         }
     }
     component Words: Text {
+        textFormat: Text.PlainText
         property real size: compact.textSize
         property bool strong: compact.bold
         // Set on text that sits beside the moon, so it gets an outline when the gap is below zero.

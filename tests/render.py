@@ -578,6 +578,26 @@ ics = "BEGIN:VCALENDAR\\nBEGIN:VEVENT\\nUID:1\\nSUMMARY:Dentist\\nDTSTART:%s\\nE
 S("cfg.calendarFollow = true"); S("cfg.calendarUrl = 'https://example.invalid/basic.ics'"); wait(100)
 F("take('WUS-OK\\n" + ics + "')"); wait(100)
 check("the calendar's next event sets the time", (S("liveEventMin"), S("liveEventLabel"), S("fromCalendar"), S("eventMin")), (540, "Dentist", True, 450))
+# A calendar title is written by whoever sends the invite, so it shows as text, never as markup: an
+# image tag in it must not make the card, the panel or the tooltip fetch anything.
+import http.server, threading
+pixel_hits = []
+class Pixel(http.server.BaseHTTPRequestHandler):
+    def do_GET(self): pixel_hits.append(self.path); self.send_response(404); self.end_headers()
+    def log_message(self, *a): pass
+pixel = http.server.HTTPServer(("127.0.0.1", 0), Pixel)
+threading.Thread(target=pixel.serve_forever, daemon=True).start()
+marked = '<img src="http://127.0.0.1:%d/pixel.png"> <b>Dentist</b>' % pixel.server_port
+F("take('WUS-OK\\n" + ics.replace("SUMMARY:Dentist", "SUMMARY:" + marked) + "')"); wait(100)
+check("a title with markup is kept as written", S("liveEventLabel"), marked)
+R("toggle()"); wait(1200); shot("14a_markup_title_as_text")
+showing = find_all(lambda o: has(o, "textFormat") and "<img" in str(o.property("text")))
+check("the title shows on the card and the panel", len(showing) >= 2, True)
+check("every Text showing it draws it as plain text", sorted(set(js(o, "textFormat") for o in showing)), [0])
+check("the tooltip is plain text too", R("toolTipTextFormat"), 0)
+check("nothing was fetched for it", pixel_hits, [])
+R("toggle()"); pixel.shutdown()
+F("take('WUS-OK\\n" + ics + "')"); wait(100)
 S("cfg.calendarMatch = 'shift'"); wait(50)
 check("only events named Shift", (S("liveEventMin"), S("liveEventLabel"), S("headline.alarm")), (750, "Shift", "10:50 AM"))
 S("cfg.calendarEarly = 15"); wait(50)

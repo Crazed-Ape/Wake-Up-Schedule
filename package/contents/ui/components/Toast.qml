@@ -31,6 +31,7 @@ Rectangle {
         spacing: 10
         Text {
             id: label
+            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, toast.maxWidth - 24 - (button.visible ? button.implicitWidth + row.spacing : 0))
             wrapMode: Text.WordWrap
@@ -39,6 +40,7 @@ Rectangle {
         }
         Text {
             id: button
+            textFormat: Text.PlainText
             visible: text !== ""
             anchors.verticalCenter: parent.verticalCenter
             color: buttonArea.containsMouse ? toast.theme.text : toast.theme.alarm

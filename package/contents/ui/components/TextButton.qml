@@ -24,6 +24,7 @@ Item {
         }
         Text {
             id: label
+            textFormat: Text.PlainText
             anchors.centerIn: parent
             text: button.text
             color: area.containsMouse || button.strong ? button.theme.text : button.theme.label
