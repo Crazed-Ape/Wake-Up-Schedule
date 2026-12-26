@@ -1,7 +1,12 @@
 /* The browser version's card: the widget's card, drawn in HTML. Colours come from one hue (see app.js).
    Phone first and large: every time is big enough to read half awake, AM and PM are spelled out
    at a readable size, and everything you can tap is at least 44 pixels each way. */
-.trymain { max-width: 480px; padding: 12px 8px 48px; }
+:root { --sat: env(safe-area-inset-top, 0px); }   /* the phone's own status row, when the installed page runs under it */
+html { scroll-padding-top: calc(var(--sat) + 68px); }   /* so the keyboard never lands on something behind the pinned top row */
+.trymain { max-width: 480px; padding: calc(12px + var(--sat)) 8px 48px; }
+/* What scrolls up behind the phone's clock fades out there. No height, so nothing to see, where the page starts below the clock. */
+.trymain::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); pointer-events: none;
+  background: linear-gradient(rgba(10,13,38,.92), rgba(10,13,38,.6)); }
 .topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 
 .loading { padding: 40px 20px; text-align: center; color: var(--caption); }
@@ -19,7 +24,8 @@
 
 /* The card */
 .card {
-  background: var(--c-card); border: 1px solid var(--c-line); border-radius: 22px; overflow: hidden;
+  background: var(--c-card); border: 1px solid var(--c-line); border-radius: 22px;
+  overflow: hidden; overflow: clip;   /* clip, not hidden: hidden would stop the top row from sticking (older browsers keep hidden, and the row scrolls) */
   box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03) inset; position: relative;
   isolation: isolate;   /* so the background (below) sits over the card's colour but under everything on it */
 }
@@ -28,8 +34,11 @@
 .card input { color: var(--text); background: transparent; border: 1px solid transparent; font: inherit; margin: 0; }
 .card input:hover { border-color: var(--c-line); }
 .card input:focus { background: var(--c-fieldBg); border-color: var(--c-fieldEdge); }
-.bar { background: linear-gradient(180deg, var(--c-barTop), var(--c-bar)); border-bottom: 1px solid var(--c-barLine);
+/* The top row stays at the top of the screen while the schedule scrolls under it. Under a phone's status row it
+   stops below the clock, and its ::before fills the space behind the clock (cut off by the card until then). */
+.bar { position: sticky; top: var(--sat); z-index: 5; background: linear-gradient(180deg, var(--c-barTop), var(--c-bar)); border-bottom: 1px solid var(--c-barLine);
   min-height: 58px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 7px; gap: 8px; }
+.bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--sat); background: var(--c-barTop); }
 .bar .side { display: flex; gap: 6px; justify-self: start; }
 .bar > .round.wide { justify-self: end; }
 .bar .name { font: 500 12px var(--mono); letter-spacing: .18em; color: var(--c-bright); text-align: center; }

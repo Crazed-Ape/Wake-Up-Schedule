@@ -25,4 +25,11 @@ assert.deepStrictEqual(missingCore, [], "the try-out calls names the shared core
 assert.deepStrictEqual(missingBuilt, [], "docs/try/timeline.js lacks names the try-out calls (run tools/build_docs.py): " + missingBuilt.join(", "));
 for (const n of used) assert.strictEqual(typeof built[n], typeof core[n], n + " is a " + typeof core[n] + " in the core but a " + typeof built[n] + " in the built copy");
 
+// The card's top row is pinned (position: sticky), which stops working without a word if anything round it
+// becomes a scroll box: the card must clip rather than hide, and the front page phone's body must not hide.
+const css = read("docs/try/card.css"), embed = read("docs/try/embed.html");
+assert(/\.bar \{[^}]*position: sticky/.test(css), "the card's top row is pinned");
+assert(/\.card \{[^}]*overflow: hidden; overflow: clip;/.test(css), "the card clips its corners without becoming a scroll box");
+assert(!/(^|[,}\s])body\s*(,[^{}]*)?\{[^}]*overflow/m.test(embed), "embed.html hides the scrollbar on html only, not on body");
+
 console.log("try-out checks passed (" + used.length + " shared names)");

@@ -445,8 +445,8 @@ function draw() {
 root.addEventListener("click", function (e) {
   var t = e.target.closest("[data-a]"); if (!t || !root.contains(t)) return;
   var a = t.dataset.a, i = +t.dataset.i;
-  if (a === "colors") { openColors = !openColors; draw(); focusAgain('[data-a="colors"]'); }
-  else if (a === "bgs") { openBg = !openBg; draw(); focusAgain('[data-a="bgs"]'); }
+  if (a === "colors") { openColors = !openColors; draw(); focusAgain('[data-a="colors"]'); showDrawer(".colors", openColors); }
+  else if (a === "bgs") { openBg = !openBg; draw(); focusAgain('[data-a="bgs"]'); showDrawer(".bgs", openBg); }
   else if (a === "bg") {
     var k = t.dataset.k, b = k ? TL.BACKGROUNDS[TL.backgroundIndex(k)] : null;
     change(function () { if (b) { S.bgOn = true; S.bg = b.id; } else S.bgOn = false; }, b ? b.name + ": " + b.blurb : "Background off");
@@ -479,8 +479,23 @@ root.addEventListener("click", function (e) {
   else if (a === "edit-ev") openEditor("event", 0);
   else if (a === "edit-step") openEditor("step", i);
 });
+// The top row is pinned, so its drawers can be opened from anywhere on the card, but they sit at the card's top.
+// Opening one scrolls up to it; closing the last one goes back to where you were, unless you've scrolled since.
+var wasAt = null;    // { from, to }: where the page was, and where it went to show a drawer
+function glide(y) { scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+function showDrawer(sel, open) {
+  if (open) {
+    var hidden = root.querySelector(".bar").getBoundingClientRect().bottom - root.querySelector(sel).getBoundingClientRect().top;
+    if (hidden < 2) return;
+    var to = Math.max(0, scrollY - hidden);
+    wasAt = { from: wasAt ? wasAt.from : scrollY, to: to }; glide(to);
+  } else if (wasAt && !openColors && !openBg) {
+    if (Math.abs(scrollY - wasAt.to) < 4) glide(wasAt.from);
+    wasAt = null;
+  }
+}
 // Drawing replaces the buttons, so give the keyboard focus back to the one that was pressed.
-function focusAgain(sel) { if (PREVIEW) return; var n = root.querySelector(sel); if (n) n.focus(); }
+function focusAgain(sel) { if (PREVIEW) return; var n = root.querySelector(sel); if (n) n.focus({ preventScroll: !!n.closest(".bar") }); }
 function started() { if (!S.started) { S.started = true; hint.hidden = true; } }
 function undoToast(msg, undo) {
   var t = root.querySelector(".toast"); if (!t) return;
