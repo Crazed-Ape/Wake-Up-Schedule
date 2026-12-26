@@ -57,7 +57,15 @@
 
   // ---------------------------------------------------------------- scrolling, as a slow swipe that coasts
   function maxY() { return Math.max(0, document.documentElement.scrollHeight - innerHeight); }
-  function swipe(d) {
+  // The card scrolls by itself when a drawer opens or closes far down the page: let it finish first.
+  async function settled() {
+    for (var i = 0, y = -1, same = 0; i < 90 && same < 3; i++) {
+      same = Math.abs(scrollY - y) < .5 ? same + 1 : 0; y = scrollY;
+      await new Promise(function (done) { requestAnimationFrame(done); });
+    }
+  }
+  async function swipe(d) {
+    await settled();
     var from = scrollY, to = Math.max(0, Math.min(maxY(), from + d)); d = to - from;
     if (Math.abs(d) < 6) return Promise.resolve(false);
     var T = (brisk ? rnd(650, 1000) : rnd(950, 1700)) * (Math.abs(d) > 180 ? 1.2 : 1), drag = Math.min(Math.abs(d) * .8, innerHeight * .3) * (d > 0 ? -1 : 1);
@@ -93,6 +101,8 @@
   }
   // Bring a control to a comfortable height before touching it (clear of the top and of the button over the phone).
   async function reach(el) {
+    await settled();
+    if (el.closest(".bar")) return;   // the top row is pinned, so it is always in reach
     for (var i = 0; i < 6; i++) {
       var r = el.getBoundingClientRect(), mid = (r.top + r.bottom) / 2, lo = innerHeight * .16, hi = innerHeight * .68;
       if (mid >= lo && mid <= hi) return;

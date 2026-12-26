@@ -13,7 +13,13 @@
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="card.css">
-<style>html,body{overflow:hidden!important;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.trymain{max-width:none!important;padding:0!important}/* The card is fitted to the phone's screen: its top bar starts at the very top and keeps its buttons clear of the camera. */.card{border-radius:0 0 22px 22px;border-width:0 0 1px}.bar{padding-top:46px;min-height:104px}.after{display:none!important}body{background:transparent!important} .hint{display:none!important} main,.wrap{padding-top:0!important;margin-top:0!important} body{-webkit-user-select:none;user-select:none} input,textarea,select{-webkit-user-select:text;user-select:text}
+<style>/* Only html: hidden on body too would make body a scroll box of its own, and the pinned top row would stop sticking. */html{overflow:hidden!important;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}.trymain{max-width:none!important;padding:0!important}/* The card is fitted to the phone's screen: its top bar starts at the very top and keeps its buttons clear of the camera and the status row. */.card{border-radius:0 0 22px 22px;border-width:0 0 1px}.bar{padding-top:46px;min-height:104px}.after{display:none!important}body{background:transparent!important} .hint{display:none!important} main,.wrap{padding-top:0!important;margin-top:0!important} body{-webkit-user-select:none;user-select:none} input,textarea,select{-webkit-user-select:text;user-select:text}
+/* The phone's own status row: the time now, signal, Wi-Fi and battery, either side of the camera. Like a real one it
+   stays put while the app scrolls, and turns dark on a light colour. The script at the end of this page runs it. */
+.phone-status{position:fixed;top:19px;left:0;right:0;height:30px;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:0 30px 0 46px;color:#fff;pointer-events:none}
+.phone-status.dark{color:#0b0d1a}
+.phone-status b{font:600 17px/1 "Outfit",var(--body);font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+.phone-status svg{display:block;height:13px;width:auto}
 /* The time editor, without taking the keyboard: a sheet pinned to the bottom with the page dimmed behind it. */
 .sheet[open]{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;z-index:60;box-shadow:0 0 0 200vmax rgba(3,4,14,.72)}
 /* The fingertip of the self-playing demo (demo.js). */
@@ -37,6 +43,12 @@
   <p class="after">Tap any time to change it. The full versions add a panel or Lock Screen widget, alarms, reminders and calendar following: <a href="../">get one</a>.</p>
 </main>
 
+<!-- The picture of a phone's status row. Its signal and battery are drawn, not read from anything. -->
+<div class="phone-status" aria-hidden="true"><b id="phoneClock"></b><svg viewBox="0 0 75 13" fill="currentColor" focusable="false">
+  <rect x="0" y="8" width="3" height="4.5" rx="1"/><rect x="4.7" y="5.8" width="3" height="6.7" rx="1"/><rect x="9.4" y="3.2" width="3" height="9.3" rx="1"/><rect x="14.1" y=".5" width="3" height="12" rx="1"/>
+  <path d="M24 4.6a10 10 0 0 1 14 0M26.6 7.4a6.2 6.2 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M31 12.6l2.3-2.5a3.3 3.3 0 0 0-4.6 0Z"/>
+  <rect x="45.5" y="1" width="25" height="11.2" rx="3.4" fill="none" stroke="currentColor" opacity=".5"/><rect x="47.2" y="2.7" width="17.4" height="7.8" rx="2"/><path d="M72 4.6v4a2.2 2.2 0 0 0 0-4Z" opacity=".5"/></svg></div>
+
 <!-- The time editor: one sheet for every time on the card. app.js fills it. -->
 <dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"></dialog>
 
@@ -48,7 +60,23 @@
 <script src="app.js"></script>
 <script src="demo.js"></script>
 <script>
-  // Works without a connection once opened, and can be installed from the browser (served pages only).
+  // The status row's clock: the time now, in the visitor's own 12 or 24 hour style, without AM or PM as phones show it.
+  (function () {
+    var out = document.getElementById("phoneClock"), style = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    (function show() {
+      out.textContent = style.formatToParts(new Date()).filter(function (p) { return p.type !== "dayPeriod"; }).map(function (p) { return p.value; }).join("").trim();
+      setTimeout(show, 60000 - Date.now() % 60000 + 50);
+    })();
+    // White or dark, whichever reads better on the top row's colour (app.js keeps that on the page itself).
+    var row = out.parentNode, probe = document.createElement("i"), page = document.documentElement;
+    probe.style.cssText = "display:none;color:var(--c-barTop)"; row.appendChild(probe);
+    function ink() {
+      var l = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) {
+        v = v / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+      row.classList.toggle("dark", .2126 * l[0] + .7152 * l[1] + .0722 * l[2] > .19);
+    }
+    ink(); new MutationObserver(ink).observe(page, { attributes: true, attributeFilter: ["style"] });
+  })();
 </script>
 </body>
 </html>
