@@ -105,7 +105,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 theme: banner.theme; store: banner.store
                 minutes: banner.live ? banner.store.nowMin : banner.store.bedtimeMin
-                size: 17; color: banner.look.color; periodColor: Qt.alpha(banner.look.color, 0.75)
+                size: 17; color: banner.look.color; periodColor: banner.look.color
             }
             Text {
                 visible: !banner.store.nightOff && fold.late
@@ -236,7 +236,7 @@ Item {
                 ClockText {
                     theme: banner.theme; store: banner.store
                     minutes: banner.live ? banner.store.nowMin : banner.store.bedtimeMin
-                    size: 21; color: banner.look.color; periodColor: Qt.alpha(banner.look.color, 0.75)
+                    size: 21; color: banner.look.color; periodColor: banner.look.color
                 }
             }
 
@@ -352,8 +352,7 @@ Item {
                     text: {
                         var s = banner.status, st = banner.store
                         if (st.nightOff) return "Night off. No bedtime or alarm for " + st.weekdayName(st.night.weekday) + "."
-                        return line(s, st) + (s.clockChange > 0 ? "<br>Clocks go forward an hour tonight."
-                                            : s.clockChange < 0 ? "<br>Clocks go back an hour tonight." : "")
+                        return [line(s, st)].concat(TL.clockNotes(s, st.liveEventMin, st.use24h)).join("<br>")
                     }
                     // The hours here are real hours, so a night the clocks change says why they look off.
                     function line(s, st) {

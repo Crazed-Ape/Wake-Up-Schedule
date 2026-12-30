@@ -53,6 +53,16 @@ function save() { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stri
 
 // ------------------------------------------------------------------ colours, worked out from one hue like the card's Theme
 function hsl(h, s, l, a) { return "hsla(" + ((h % 360) + 360) % 360 + "," + Math.max(0, Math.min(100, s)) + "%," + Math.max(0, Math.min(100, l)) + "%," + (a === undefined ? 1 : a) + ")"; }
+// How far apart two [hue, saturation, lightness] colours are in brightness, as WCAG counts it: 1 (the same) to 21.
+function ratio(a, b) {
+  function lum(c) {
+    var s = Math.min(100, Math.max(0, c[1])) / 100, l = Math.min(100, Math.max(0, c[2])) / 100, m = s * Math.min(l, 1 - l);
+    var v = [0, 8, 4].map(function (n) { var k = (n + ((c[0] % 360) + 360) / 30) % 12, x = l - m * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  var x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
 function paintColors() {
   // On the page itself, so the time editor (outside the card) gets the same colours.
   var p = colour(), st = document.documentElement.style;
@@ -60,6 +70,12 @@ function paintColors() {
   function tint(s, l) { return hsl(p.h, s, l); }
   st.setProperty("--c-card", tone(0, -9, -25)); st.setProperty("--c-line", tone(0, -5, -12));
   st.setProperty("--c-bar", tone(0, 0, 0)); st.setProperty("--c-barTop", tone(0, 0, 6)); st.setProperty("--c-barLine", tone(0, -4, 10));
+  // Words on the top row: the pale tint of its colour, or white, or near-black on the light ones, whichever is the first to read
+  // at 4.5:1 across the row's middle, where they sit. The widget's title bar does the same (Theme.qml, barInk).
+  var row = [[p.h, p.s, p.l], [p.h, p.s, p.l + 3]], pale = [p.h - 1, p.s + 17, p.l + 51], white = [0, 0, 100], black = [240, 43, 4];
+  function reads(c) { return Math.min.apply(null, row.map(function (b) { return ratio(c, b); })); }
+  var ink = reads(pale) >= 4.5 ? pale : reads(white) >= reads(black) ? white : black;
+  st.setProperty("--c-ink", hsl(ink[0], ink[1], ink[2])); st.setProperty("--c-inkOn", ink === black ? hsl(240, 43, 4) : "#fff");
   st.setProperty("--c-bright", tone(-1, 17, 51)); st.setProperty("--c-accent", tint(72, 67));
   st.setProperty("--c-fieldBg", tone(0, -5, -20)); st.setProperty("--c-fieldEdge", tone(-1, 58, 40));
   st.setProperty("--c-button", tone(0, 0, -11)); st.setProperty("--c-dot", tone(0, -8, 30)); st.setProperty("--c-dotEdge", tone(0, -6, 42));
@@ -109,7 +125,12 @@ function clock(min, cls) {
 }
 function line(min) { return TL.fmtClockLine(min, S.use24h); }
 function dur(m) { return TL.fmtDuration(m); }
-function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+// This minute, in milliseconds, and the event's next moment. Bedtime, the alarm and the steps count back from that
+// moment in real minutes (TL.statusAt), so they're right on the nights the clocks change too, as on the widget.
+function nowMs() { return Math.floor(Date.now() / 60000) * 60000; }
+function nowMin() { return TL.clockAt(nowMs()); }
+function eventMs() { return TL.nextAt(nowMs(), S.eventMin); }
+function statusNow() { return TL.statusAt(nowMs(), eventMs(), S.eventMin, S.steps, S.sleep); }
 function bold(t) { return el("b", { text: t }); }
 var toastTimer;
 function toast(msg) {
@@ -337,9 +358,7 @@ function paintBgText() {
 function draw() {
   paintPlate();
   paintColors();
-  var steps = S.steps, now = nowMin();
-  var st = TL.status(now, S.eventMin, steps, S.sleep);
-  var bed = TL.clockOf(S.eventMin, steps[0].before + S.sleep * 60);
+  var steps = S.steps, st = statusNow(), bed = st.bedClock;
   // Live as on the widget: once under 8 hours of sleep are left, show the sleep you'd get if you fell
   // asleep this minute, which is the time left until the alarm (TL.showLiveSleep, mode 1).
   var liveOn = !S.off && TL.showLiveSleep(S.live ? 1 : 0, st);
@@ -381,7 +400,7 @@ function draw() {
     ? el("div", { class: "sleeprow" }, [
         el("div", {}, [el("div", { class: "lab", text: "Asleep now" }), el("div", { class: "big", text: dur(st.untilAlarm) })]),
         el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
-        el("div", {}, [el("div", { class: "lab", text: "Alarm" }), el("div", { class: "big" }, [clock(TL.clockOf(S.eventMin, steps[0].before))])])])
+        el("div", {}, [el("div", { class: "lab", text: "Alarm" }), el("div", { class: "big" }, [clock(st.alarmClock)])])])
     : el("div", { class: "sleeprow" }, [
         el("div", {}, [el("div", { class: "lab", text: "Asleep by" }), el("div", { class: "big" }, [clock(bed)])]),
         el("span", { class: "arrow", "aria-hidden": "true", text: "→" }),
@@ -390,6 +409,8 @@ function draw() {
     : st.phase === "plan" ? el("div", { class: "until" }, [bold(dur(st.untilSleep)), " until bedtime"])
     : st.phase === "late" ? el("div", { class: "until" }, ["Bedtime has passed: fall asleep now for ", bold(dur(st.sleepIfNow))])
     : el("div", { class: "until" }, ["The alarm has gone off: next is ", bold(st.nextIndex >= steps.length ? S.eventLabel : steps[st.nextIndex].label), " in " + dur(st.untilNext)]);
+  // The hours here are real hours, so a night the clocks change says why they look off.
+  if (!S.off) TL.clockNotes(st, S.eventMin, S.use24h).forEach(function (n) { until.appendChild(el("br")); until.appendChild(document.createTextNode(n)); });
   // Folded, the box is one row: when you're asleep by (or asleep now), the hours of sleep, and how long until bedtime.
   var foldBtn = el("button", { type: "button", class: "fold", "data-a": "fold", "aria-expanded": S.sleepFold ? "false" : "true",
                                "aria-label": S.sleepFold ? "Show the whole When to Sleep box" : "Fold When to Sleep to one row" }, [icon(CHEVRON, 18)]);
@@ -414,7 +435,7 @@ function draw() {
   var list = el("div", { class: "steps2" });
   steps.forEach(function (s, i) {
     var cls = "row" + (i === 0 ? " alarm" : "") + (!S.off && st.phase === "routine" && st.nextIndex === i ? " next" : "");
-    var at = TL.clockOf(S.eventMin, s.before);
+    var at = TL.stepClockOf(st, S.eventMin, s.before);
     list.appendChild(el("div", { class: cls }, [
       el("span", { class: "dot", "aria-hidden": "true" }),
       el("input", { class: "lbl", "data-e": "step", "data-i": i, value: s.label, "aria-label": "Step name", maxlength: 60, spellcheck: "false", autocomplete: "off" }),
@@ -513,7 +534,7 @@ root.addEventListener("change", function (e) {
   if (k === "title") S.title = v;
   else if (k === "eventLabel") { S.eventLabel = v; root.querySelectorAll('[data-mirror="eventLabel"]').forEach(function (n) { n.textContent = v; }); }
   else S.steps[i].label = v;
-  save(); setTitle(TL.status(nowMin(), S.eventMin, S.steps, S.sleep));
+  save(); setTitle(statusNow());
 });
 root.addEventListener("keydown", function (e) {
   if (e.key === "Enter" && e.target.dataset && e.target.dataset.e) { e.preventDefault(); e.target.blur(); }
@@ -603,8 +624,8 @@ function buildSheet() {
 }
 buildSheet();
 
-function edValue() { return ed.kind === "event" ? S.eventMin : TL.clockOf(S.eventMin, S.steps[ed.i].before); }
-function edStart() { return ed.kind === "event" ? ed.startEvent : TL.clockOf(ed.startEvent, ed.startSteps[ed.i].before); }
+function edValue() { return ed.kind === "event" ? S.eventMin : TL.clockBefore(eventMs(), S.steps[ed.i].before); }
+function edStart() { return ed.kind === "event" ? ed.startEvent : TL.clockBefore(TL.nextAt(nowMs(), ed.startEvent), ed.startSteps[ed.i].before); }
 function edChanged() { return S.eventMin !== ed.startEvent || JSON.stringify(S.steps) !== JSON.stringify(ed.startSteps); }
 // Why a step stopped short, in the card's own words.
 function limitMsg(i, earlier) {
@@ -621,7 +642,7 @@ function stepTo(before) {
 }
 function edSet(min) {
   if (ed.kind === "event") { S.eventMin = TL.mod(min); ed.msg = ""; started(); }
-  else stepTo(TL.mod(S.eventMin - min) || TL.DAY);
+  else { var at = eventMs(); stepTo(TL.realBefore(at, TL.mod(TL.clockAt(at) - min) || TL.DAY)); }
   commit();
 }
 function edNudge(d) {
@@ -636,7 +657,7 @@ function refuse() {
 
 function paintSheet() {
   if (!ed) return;
-  var v = edValue(), now = nowMin(), st = TL.status(now, S.eventMin, S.steps, S.sleep);
+  var v = edValue(), now = nowMin(), st = statusNow();
   if (ed.kind === "event") {
     Q.title.textContent = S.eventLabel;
     Q.kind.textContent = "When it starts";
@@ -645,7 +666,7 @@ function paintSheet() {
     var s = S.steps[ed.i], u = st.untilEvent - s.before;
     Q.title.textContent = s.label;
     Q.kind.textContent = (ed.i === 0 ? "The alarm · " : "") + dur(s.before) + " before " + S.eventLabel;
-    Q.rel.textContent = u > 0 ? (now + u < TL.DAY ? "Today" : "Tomorrow") + ", in " + dur(u) + " from now" : u === 0 ? "Right now" : "Passed " + dur(-u) + " ago";
+    Q.rel.textContent = u > 0 ? (new Date(nowMs() + u * 60000).toDateString() === new Date(nowMs()).toDateString() ? "Today" : "Tomorrow") + ", in " + dur(u) + " from now" : u === 0 ? "Right now" : "Passed " + dur(-u) + " ago";
   }
   Q.time.replaceChildren(clock(v));
   Q.now.textContent = "It's " + line(now) + " now.";
@@ -694,6 +715,11 @@ sheet.addEventListener("close", finish);
 // A tap on the dimmed page around the sheet closes it, like Done.
 sheet.addEventListener("click", function (e) { if (e.target === sheet) closeEditor(); });
 
+// Leaving the typing box moves the sheet back down (see "typing" below). A press on a button would do that before the
+// finger lifts, so the button slid out from under it and the tap was lost: the box is left after the tap instead.
+sheet.addEventListener("mousedown", function (e) {
+  if (document.activeElement === Q.input && e.target.closest("button")) e.preventDefault();
+});
 sheet.addEventListener("click", function (e) {
   var t = e.target.closest("[data-s]"); if (!t || !ed) return;
   var s = t.dataset.s;
@@ -707,6 +733,7 @@ sheet.addEventListener("click", function (e) {
   else if (s === "set") applyTyped();
   else if (s === "back") { S.eventMin = ed.startEvent; S.steps = TL.copySteps(ed.startSteps); ed.msg = ""; commit(); }
   else if (s === "done") closeEditor();
+  if (ed && t !== Q.rippleBox && !(s === "set" && Q.input.value)) Q.input.blur();   // still a wrong time in the box: stay there
 });
 sheet.addEventListener("change", function (e) {
   if (e.target.dataset && e.target.dataset.s === "ripple") { S.ripple = e.target.checked; save(); }

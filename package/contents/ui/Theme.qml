@@ -53,6 +53,13 @@ QtObject {
     readonly property color titleBar: tone(0, 0, 0)
     readonly property color titleBarLine: tone(0, -4, 10)
     readonly property color bright: tone(-1, 17, 51)
+    // Words on the title bar: the pale tint of its colour, or white, or near-black on the light bars
+    // (yellow, green), whichever is the first to read at 4.5:1.
+    readonly property color barInk: contrast(bright, titleBar) >= 4.5 ? bright
+                                  : contrast("#ffffff", titleBar) >= contrast(pageBg, titleBar) ? "#ffffff" : pageBg
+    readonly property bool barInkDark: barInk.hslLightness < 0.5
+    // How strongly the plan shows on a night off: quieter, but still a working card, so it stays readable.
+    readonly property real quiet: 0.72
     readonly property color glow: tone(-1, 58, 56)
     readonly property color glowEdge: tone(-6, 65, 63)
 
@@ -70,6 +77,13 @@ QtObject {
         var y = 0.2126 * r + 0.7152 * g + 0.0722 * b
         var k = y > most ? most / y : 1
         return Qt.rgba(enc(r * k), enc(g * k), enc(b * k), c.a)
+    }
+    // How far apart two colours are in brightness, as WCAG counts it: 1 (the same) to 21.
+    function contrast(a, b) {
+        function lin(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
+        function lum(c) { c = Qt.color(c); return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b) }
+        var x = lum(a), y = lum(b)
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
     }
     // The other way: a colour mixed toward white, in linear light, until its relative luminance is at
     // least `least`. Lighter colours come back as they are.

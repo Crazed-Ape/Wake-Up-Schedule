@@ -154,7 +154,8 @@ s.lock.layout = "big"
 // layout. (The circle puts AM or PM on its own line under the time, so it's checked above instead.)
 for (let h = 0; h < 24; h++) for (const f of families.filter(f => f !== "accessoryCircular")) {
   const shown = show(await lib.widgetFor(f, s, at(h, 7)))
-  const bare = shown.split(" | ").filter(x => /(^|[^\d:])\d{1,2}:\d\d(?!:)/.test(x) && !/\d{1,2}:\d\d ?(AM|PM)/.test(x) && !x.startsWith("["))   // [timer …] and [relative …] are countdowns, not clock times
+  // Reality check draws the AM or PM as its own word, right after the time, so the two are joined first.
+  const bare = shown.replace(/(\d{1,2}:\d\d) \| ([AP]M)\b/g, "$1 $2").split(" | ").filter(x => /(^|[^\d:])\d{1,2}:\d\d(?!:)/.test(x) && !/\d{1,2}:\d\d ?(AM|PM)/.test(x) && !x.startsWith("["))   // [timer …] and [relative …] are countdowns, not clock times
   assert.deepStrictEqual(bare, [], f + " at " + h + ":07 shows a time without AM or PM: " + shown)
 }
 s.weather.on = true
@@ -339,6 +340,24 @@ note = await lib.paintBackgrounds(b); assert(note.error && !note.key, "a page th
 assert(!(await lib.widgetFor("medium", b, at(14, 0))).backgroundImage, "and the widgets keep the plain colour")
 drawFails = false
 assert.strictEqual(typeof lib.paintStill, "function"); assert(!/=>|\bconst\b|\blet\b/.test(lib.paintStill.toString()), "paintStill runs in the page as plain old JavaScript")
+// the nights the clocks change (where they change on US dates: run with TZ=America/Denver)
+if (new Date(2027, 2, 13, 12).getTimezoneOffset() - new Date(2027, 2, 14, 12).getTimezoneOffset() === 60) {
+  const night = (mo, d, h, m) => lib.nowParts(new Date(2027, mo - 1, d, h, m)), c = lib.defaults()
+  let q = lib.plan(night(3, 13, 14, 0), c)
+  assert.strictEqual(q.bed, "8:50 PM", "forward: 8 real hours before 5:50 AM"); assert.strictEqual(q.alarm, "5:50 AM")
+  assert.strictEqual(q.target.getTime(), new Date(2027, 2, 13, 20, 50).getTime(), "and it counts down to that moment")
+  assert.strictEqual(lib.plan(night(3, 13, 23, 0), c).headline, "Sleep now: 5h 50m", "forward: the sleep left is real sleep")
+  assert.deepStrictEqual(q.clockNotes, ["Clocks go forward an hour tonight."])
+  q = lib.plan(night(11, 6, 14, 0), c); assert.strictEqual(q.bed, "10:50 PM", "back: an hour later")
+  c.steps = lib.normalize([{ label: "A", before: 370, ring: true, extras: 1 }, { label: "B", before: 40 }])
+  const list = lib.alarmPlan(c, night(11, 6, 20, 0))
+  assert.deepStrictEqual(list.map(a => [lib.clock(a.min), a.twice]), [["1:20 AM", true], ["4:05 AM", false]], "the second 1:20 AM, marked")
+  const info = lib.shortcutInfo(c, night(11, 6, 20, 0), "alarms")
+  assert.strictEqual(info.alarm, "1:20 AM"); assert.strictEqual(info.minutesToAlarm, 380); assert.strictEqual(info.eventAt, "November 7, 2027 at 7:30 AM")
+  // Saturday morning, today's alarms rung: the next ones are for the night the clocks change
+  const early = lib.defaults(); early.steps = lib.normalize([{ label: "A", before: 370 }])
+  assert.strictEqual(lib.shortcutInfo(early, night(3, 13, 6, 0), "alarms").alarmTimes[0], "12:20 AM", "7:30 less 6h 10m, with an hour gone")
+} else console.log("skip the nights the clocks change (run with TZ=America/Denver to check them)")
 console.log("\n== backgrounds: " + kinds.length + " in the kit, drawn in the app, read by the widgets")
 console.log("\nall checks passed")
 })().catch(e => { console.error(e); process.exit(1) })

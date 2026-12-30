@@ -177,16 +177,18 @@ function pushRecent(list, min) {
 }
 
 // How each amount of sleep looks: 6 to 8 hours glow green from the left,
-// 5 and under warm up to red from the right.
+// 5 and under warm up to red from the right. Each colour is written in, small print included, so it
+// reads at 4.5:1 or better on the panel's own glow (tests/test_timeline.js): the less sleep, the more it matters.
+// `deep` is the same step in a stronger shade, for the panel's and the tray's moon, which lighten it themselves.
 var SLEEP_LOOK = {
-    8: { color: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
-    7: { color: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
-    6: { color: "#339936", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
-    5: { color: "#8b791d", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
-    4: { color: "#9e5c1a", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
-    3: { color: "#ab3f17", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
-    2: { color: "#b22215", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
-    1: { color: "#ba1212", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
+    8: { color: "#2cdd76", deep: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
+    7: { color: "#2cba54", deep: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
+    6: { color: "#359e38", deep: "#339936", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
+    5: { color: "#aa9423", deep: "#8b791d", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
+    4: { color: "#db8024", deep: "#9e5c1a", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
+    3: { color: "#e77449", deep: "#ab3f17", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
+    2: { color: "#ec6a5e", deep: "#b22215", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
+    1: { color: "#f16f6f", deep: "#ba1212", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
 };
 
 function sleepLook(hours) {
@@ -229,19 +231,22 @@ function fmtDuration(mins) {
     return m + "m";
 }
 
-// Reads a typed time: "6:10", "610", "6", "6:10pm", "6p", "18:10", "0610".
+// Reads a typed time: "6:10", "610", "6", "6:10pm", "6p", "18:10", "0610", and as people write them:
+// "6 p.m.", "5:50 a.m.", "6h30", "noon", "midnight".
 // Returns minutes after midnight, or -1 when it isn't a time.
 // Without am/pm, a 1 to 12 o'clock time could be either half of the day, so
 // the half closest to `nearMin` (what the field showed before) wins.
 function parseClock(text, nearMin) {
-    var t = String(text).trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, ":");
-    var m = /^(\d{1,2})(?::?(\d{2}))?(a|am|p|pm)?$/.exec(t);
+    var t = String(text).toLowerCase().replace(/\s+/g, "");
+    if (/^(12)?(noon|midday)$/.test(t)) return 720;
+    if (/^(12)?midnight$/.test(t)) return 0;
+    var m = /^(\d{1,2})(?:[:.h]?(\d{2})|h)?(?:([ap])\.?(?:m\.?)?)?$/.exec(t);
     if (!m) return -1;
     var h = parseInt(m[1], 10), mi = m[2] ? parseInt(m[2], 10) : 0, half = m[3];
     if (mi > 59) return -1;
     if (half) {
         if (h < 1 || h > 12) return -1;
-        return (h % 12 + (half.charAt(0) === "p" ? 12 : 0)) * 60 + mi;
+        return (h % 12 + (half === "p" ? 12 : 0)) * 60 + mi;
     }
     if (h > 23) return -1;
     if (h === 0 || h > 12 || nearMin === undefined || nearMin < 0)
@@ -483,14 +488,51 @@ function clockBefore(eventMs, before) { return clockAt(eventMs - before * 60000)
 //   bedClock, alarmClock: the bedtime and alarm as the clock will read them
 //   clockChange: minutes the clocks move between now (or bedtime, if later) and the event:
 //                60 when they go forward an hour, -60 when they go back, 0 most nights.
+//   eventSkipped: the clocks jump over eventMin that night, so the event's moment reads eventClock instead.
+//   alarmRepeat: 1 or 2 when the clock reads the alarm's time twice that night and the alarm is the first
+//                or the second of them; 0 every other night.
 function statusAt(nowMs, eventMs, eventMin, steps, sleepHours) {
     var alarmMs = eventMs - steps[0].before * 60000, bedMs = alarmMs - sleepHours * 3600000;
     var s = status(clockAt(nowMs), eventMin, steps, sleepHours, (eventMs - nowMs) / 60000);
     s.eventMs = eventMs;
+    s.eventClock = clockAt(eventMs);
+    s.eventSkipped = s.eventClock !== mod(Math.round(eventMin));
+    if (s.eventSkipped) {   // count the days from the time the clock will really read
+        s.wallUntilEvent = mod(s.eventClock - clockAt(nowMs)) || DAY;
+        s.eventIsToday = clockAt(nowMs) + s.wallUntilEvent < DAY;
+    }
     s.bedClock = clockAt(bedMs);
     s.alarmClock = clockAt(alarmMs);
+    s.alarmRepeat = clockRepeat(alarmMs);
     s.clockChange = new Date(Math.max(nowMs, bedMs)).getTimezoneOffset() - new Date(eventMs).getTimezoneOffset();
     return s;
+}
+// On the night the clocks go back, an hour of clock times comes round twice. 1 or 2: which of the two
+// this moment is. 0: its clock time comes once. (Half an hour in a few places, so both are tried.)
+function clockRepeat(ms) {
+    for (var d = 30; d <= 60; d += 30) {
+        if (clockAt(ms + d * 60000) === clockAt(ms)) return 1;
+        if (clockAt(ms - d * 60000) === clockAt(ms)) return 2;
+    }
+    return 0;
+}
+// `before` is clock minutes ahead of the event. The real minutes that land on the same clock time: the
+// same number, except across a clock change (tests/test_dst.js).
+function realBefore(eventMs, before) {
+    var off = mod(clockBefore(eventMs, before) - (clockAt(eventMs) - before));
+    return before + (off > DAY / 2 ? off - DAY : off);
+}
+// What to say about the clocks changing, one sentence each: [] on every other night. `st` is from statusAt.
+function clockNotes(st, eventMin, use24h) {
+    var out = [];
+    if (!st || !isFinite(st.eventMs)) return out;
+    var by = Math.abs(st.clockChange) === 60 ? "an hour" : fmtDuration(Math.abs(st.clockChange));
+    if (st.clockChange) out.push("Clocks go " + (st.clockChange > 0 ? "forward " : "back ") + by + " tonight.");
+    if (st.eventSkipped)
+        out.push("They jump over " + fmtClockLine(eventMin, use24h) + ", so this counts to " + fmtClockLine(st.eventClock, use24h) + ".");
+    if (st.alarmRepeat && st.phase !== "routine")
+        out.push(fmtClockLine(st.alarmClock, use24h) + " comes twice: the alarm is the " + (st.alarmRepeat === 1 ? "first, before" : "second, after") + " the clocks go back.");
+    return out;
 }
 // The clock time of something `before` minutes ahead of the event: from the real moment
 // when statusAt made `st`, otherwise by the clock alone.
@@ -711,7 +753,7 @@ function ownTimeVsCalendar(own, calEvent) {
     return { first: calEvent.at <= own.at, after: calEvent.at > own.at };
 }
 
-return {DAY: DAY, MAX_LEAD: MAX_LEAD, MIN_GAP: MIN_GAP, MIN_SLEEP: MIN_SLEEP, MAX_SLEEP: MAX_SLEEP, DEFAULT_EVENT: DEFAULT_EVENT, DEFAULT_SLEEP: DEFAULT_SLEEP, DEFAULT_TITLE: DEFAULT_TITLE, DEFAULT_EVENT_LABEL: DEFAULT_EVENT_LABEL, NEW_STEP_LABEL: NEW_STEP_LABEL, defaultSteps: defaultSteps, PALETTE: PALETTE, DEFAULT_PALETTE: DEFAULT_PALETTE, COLOR_LIMITS: COLOR_LIMITS, MAX_CUSTOM_COLORS: MAX_CUSTOM_COLORS, cleanColor: cleanColor, parseColors: parseColors, colorAt: colorAt, BACKGROUNDS: BACKGROUNDS, DEFAULT_BACKGROUND: DEFAULT_BACKGROUND, FLOW_LIMIT: FLOW_LIMIT, FLOW_TOP_SPEED: FLOW_TOP_SPEED, DEFAULT_MOTION: DEFAULT_MOTION, backgroundIndex: backgroundIndex, cleanBackground: cleanBackground, flowSpeed: flowSpeed, flowHeading: flowHeading, motionRate: motionRate, cleanAngle: cleanAngle, describeFlow: describeFlow, MAX_RECENT: MAX_RECENT, parseRecent: parseRecent, pushRecent: pushRecent, SLEEP_LOOK: SLEEP_LOOK, sleepLook: sleepLook, clamp: clamp, mod: mod, pad2: pad2, clockOf: clockOf, fmtClock: fmtClock, fmtClockLine: fmtClockLine, fmtClockShort: fmtClockShort, fmtDuration: fmtDuration, parseClock: parseClock, circularDistance: circularDistance, copySteps: copySteps, normalize: normalize, parseSteps: parseSteps, moveRange: moveRange, moveStep: moveStep, widestSlot: widestSlot, canAddStep: canAddStep, addStep: addStep, canRemoveStep: canRemoveStep, removeStep: removeStep, gapAfter: gapAfter, MAX_SCHEDULES: MAX_SCHEDULES, DAY_LETTERS: DAY_LETTERS, DAY_NAMES: DAY_NAMES, defaultSchedule: defaultSchedule, cleanSchedule: cleanSchedule, parseSchedules: parseSchedules, scheduleForDay: scheduleForDay, toggleDay: toggleDay, planningDay: planningDay, freshTitle: freshTitle, STEP_PAIRS: STEP_PAIRS, stepPair: stepPair, status: status, clockAt: clockAt, clockBefore: clockBefore, statusAt: statusAt, stepClockOf: stepClockOf, headline: headline, eventDay: eventDay, nightOff: nightOff, flipNight: flipNight, parseOverride: parseOverride, parseDays: parseDays, offHeadline: offHeadline, showLiveSleep: showLiveSleep, NOTICE_WINDOW: NOTICE_WINDOW, noticesDue: noticesDue, alertNow: alertNow, parseScheduleMap: parseScheduleMap, scheduleForEvent: scheduleForEvent, nextAt: nextAt, liveOwnTime: liveOwnTime, parseOwnTime: parseOwnTime, ownTimeVsCalendar: ownTimeVsCalendar};
+return {DAY: DAY, MAX_LEAD: MAX_LEAD, MIN_GAP: MIN_GAP, MIN_SLEEP: MIN_SLEEP, MAX_SLEEP: MAX_SLEEP, DEFAULT_EVENT: DEFAULT_EVENT, DEFAULT_SLEEP: DEFAULT_SLEEP, DEFAULT_TITLE: DEFAULT_TITLE, DEFAULT_EVENT_LABEL: DEFAULT_EVENT_LABEL, NEW_STEP_LABEL: NEW_STEP_LABEL, defaultSteps: defaultSteps, PALETTE: PALETTE, DEFAULT_PALETTE: DEFAULT_PALETTE, COLOR_LIMITS: COLOR_LIMITS, MAX_CUSTOM_COLORS: MAX_CUSTOM_COLORS, cleanColor: cleanColor, parseColors: parseColors, colorAt: colorAt, BACKGROUNDS: BACKGROUNDS, DEFAULT_BACKGROUND: DEFAULT_BACKGROUND, FLOW_LIMIT: FLOW_LIMIT, FLOW_TOP_SPEED: FLOW_TOP_SPEED, DEFAULT_MOTION: DEFAULT_MOTION, backgroundIndex: backgroundIndex, cleanBackground: cleanBackground, flowSpeed: flowSpeed, flowHeading: flowHeading, motionRate: motionRate, cleanAngle: cleanAngle, describeFlow: describeFlow, MAX_RECENT: MAX_RECENT, parseRecent: parseRecent, pushRecent: pushRecent, SLEEP_LOOK: SLEEP_LOOK, sleepLook: sleepLook, clamp: clamp, mod: mod, pad2: pad2, clockOf: clockOf, fmtClock: fmtClock, fmtClockLine: fmtClockLine, fmtClockShort: fmtClockShort, fmtDuration: fmtDuration, parseClock: parseClock, circularDistance: circularDistance, copySteps: copySteps, normalize: normalize, parseSteps: parseSteps, moveRange: moveRange, moveStep: moveStep, widestSlot: widestSlot, canAddStep: canAddStep, addStep: addStep, canRemoveStep: canRemoveStep, removeStep: removeStep, gapAfter: gapAfter, MAX_SCHEDULES: MAX_SCHEDULES, DAY_LETTERS: DAY_LETTERS, DAY_NAMES: DAY_NAMES, defaultSchedule: defaultSchedule, cleanSchedule: cleanSchedule, parseSchedules: parseSchedules, scheduleForDay: scheduleForDay, toggleDay: toggleDay, planningDay: planningDay, freshTitle: freshTitle, STEP_PAIRS: STEP_PAIRS, stepPair: stepPair, status: status, clockAt: clockAt, clockBefore: clockBefore, statusAt: statusAt, clockRepeat: clockRepeat, realBefore: realBefore, clockNotes: clockNotes, stepClockOf: stepClockOf, headline: headline, eventDay: eventDay, nightOff: nightOff, flipNight: flipNight, parseOverride: parseOverride, parseDays: parseDays, offHeadline: offHeadline, showLiveSleep: showLiveSleep, NOTICE_WINDOW: NOTICE_WINDOW, noticesDue: noticesDue, alertNow: alertNow, parseScheduleMap: parseScheduleMap, scheduleForEvent: scheduleForEvent, nextAt: nextAt, liveOwnTime: liveOwnTime, parseOwnTime: parseOwnTime, ownTimeVsCalendar: ownTimeVsCalendar};
 })();
 
 // ---------------------------------------------------------------- settings
@@ -807,14 +849,18 @@ const gapAfter = TL.gapAfter
 // Every Clock alarm the schedule asks for, earliest first: the steps that ring,
 // and each step's extras spread as evenly as they can be between it and the
 // next step (or the event). Each: { min, label, extra }.
-function alarmPlan(s) {
-  const out = []
+// On the night the clocks change, `min` is what the clock will read then, and `twice`
+// marks the second of two moments that read the same (the clocks went back between them).
+function alarmPlan(s, now) {
+  const out = [], eventMs = ringEvent(now || nowParts(), s)
+  const add = (before, label, extra) => out.push({ min: TL.clockBefore(eventMs, before), label, extra,
+    twice: TL.clockRepeat(eventMs - before * 60000) === 2 })
   s.steps.forEach((x, i) => {
-    const start = s.eventMin - x.before, gap = gapAfter(s.steps, i)
-    if (x.ring) out.push({ min: mod(start), label: x.label, extra: false })
+    const gap = gapAfter(s.steps, i)
+    if (x.ring) add(x.before, x.label, false)
     const nextLabel = i < s.steps.length - 1 ? s.steps[i + 1].label : s.eventLabel
     for (let k = 1; k <= x.extras; k++)
-      out.push({ min: mod(start + Math.round(k * gap / (x.extras + 1))), label: x.label + " → " + nextLabel, extra: true })
+      add(x.before - Math.round(k * gap / (x.extras + 1)), x.label + " → " + nextLabel, true)
   })
   return out
 }
@@ -824,12 +870,24 @@ function spacing(gap, n) {
   return (Number.isInteger(each) ? "every " : "about every ") + duration(Math.round(each))
 }
 
-// Where "now" sits, given the time of day in minutes (TL.status, the desktop's own).
+// This minute, and the event's next moment, in milliseconds. Bedtime, the alarm and the steps
+// count back from that moment in real minutes, so the nights the clocks change come out right.
+const minuteOf = now => Math.floor(now.date.getTime() / 60000) * 60000
+const eventMoment = (now, s) => TL.nextAt(minuteOf(now), s.eventMin)
+// The event the next alarms are for: once this morning's have rung, tomorrow's.
+function ringEvent(now, s) {
+  const at = eventMoment(now, s)
+  return at - s.steps[0].before * 60000 > minuteOf(now) ? at : TL.nextAt(at, s.eventMin)
+}
+// The clock time of something `before` minutes ahead of the next event.
+const stepClock = (now, s, before) => TL.clockBefore(eventMoment(now, s), before)
+
+// Where "now" sits (TL.statusAt, the desktop's own).
 //   plan:    bedtime is still ahead
 //   late:    bedtime has passed, the alarm hasn't
 //   routine: the alarm has gone off; `next` is the next step (steps.length = the event)
-function status(nowMin, s) {
-  const st = TL.status(nowMin, s.eventMin, s.steps, s.sleepHours)
+function status(now, s) {
+  const st = TL.statusAt(minuteOf(now), eventMoment(now, s), s.eventMin, s.steps, s.sleepHours)
   st.next = st.nextIndex
   return st
 }
@@ -877,25 +935,22 @@ function nowParts(date) {
   const d = date || new Date()
   return { date: d, min: d.getHours() * 60 + d.getMinutes() }
 }
-// The real date and time of something `minsAhead` minutes from now.
+// The real date and time of something `minsAhead` real minutes from now.
 function ahead(now, minsAhead) {
-  const d = new Date(now.date.getTime())
-  d.setSeconds(0, 0)
-  d.setMinutes(d.getMinutes() + minsAhead)
-  return d
+  return new Date(minuteOf(now) + minsAhead * 60000)
 }
 const dayKey = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate())
 // The date of the next event, for the night-off switch.
-function eventDate(now, s) { return ahead(now, status(now.min, s).untilEvent) }
+function eventDate(now, s) { return ahead(now, status(now, s).untilEvent) }
 function isNightOff(now, s) { return s.nightOffDay === dayKey(eventDate(now, s)) }
 
 // Everything a widget needs to draw, worked out once.
 function plan(now, s) {
-  const st = status(now.min, s)
-  const alarmMin = mod(s.eventMin - s.steps[0].before)
-  const bedMin = mod(alarmMin - s.sleepHours * 60)
+  const st = status(now, s)
+  const alarmMin = st.alarmClock, bedMin = st.bedClock
   const p = {
-    st, off: isNightOff(now, s) || !!s.calendarOff,
+    st, alarmMin, bedMin, stepMin: before => TL.clockBefore(st.eventMs, before),
+    clockNotes: TL.clockNotes(st, s.eventMin, s.use24h), off: isNightOff(now, s) || !!s.calendarOff,
     bed: clock(bedMin, s.use24h), alarm: clock(alarmMin, s.use24h), event: clock(s.eventMin, s.use24h),
     eventDay: DAY_NAMES[eventDate(now, s).getDay()],
     sleepColor: SLEEP_COLORS[s.sleepHours],
@@ -1272,7 +1327,7 @@ function homeWidget(s, p, family) {
     right.size = new Size(family === "large" ? 160 : 148, 0)   // 0: as tall as it needs
     right.spacing = 8
     const max = family === "large" ? 10 : 5
-    const items = s.steps.map((x, i) => ({ label: x.label, min: s.eventMin - x.before, i }))
+    const items = s.steps.map((x, i) => ({ label: x.label, min: p.stepMin(x.before), i }))
       .concat([{ label: s.eventLabel, min: s.eventMin, i: s.steps.length }])
     // Show the steps from the one that's next, so the list follows the morning.
     const from = p.st.phase === "routine" ? Math.max(0, Math.min(p.st.next, items.length - max)) : 0
@@ -1442,8 +1497,7 @@ function circleVerdict(s, p) {
 // What it says right now, for the rectangle and the circle. `pin` (a circle's
 // widget parameter, "bed" or "alarm") holds the circle on that one time.
 function bigFacts(s, p, pin) {
-  const st = p.st, alarmMin = mod(s.eventMin - s.steps[0].before)
-  const bedMin = mod(alarmMin - s.sleepHours * 60)
+  const st = p.st, alarmMin = p.alarmMin, bedMin = p.bedMin
   if (pin === "bed") return { circle: p.off ? { cap: "BED", word: "OFF" } : { cap: "BED", min: bedMin } }
   if (pin === "alarm") return { circle: p.off ? { cap: "ALARM", word: "OFF" } : { cap: "ALARM", min: alarmMin } }
   if (p.off) return {
@@ -1462,7 +1516,7 @@ function bigFacts(s, p, pin) {
     head: "LEAVE NOW", key: { symbol: "clock", text: p.event },
     left: { words: "starts in", target: p.target }, circle: { cap: "START", min: s.eventMin }, urgent: true,
   }
-  const stepMin = mod(s.eventMin - s.steps[st.next].before)
+  const stepMin = p.stepMin(s.steps[st.next].before)
   return {
     head: p.nextLabel.toUpperCase(), key: { symbol: "clock", text: clock(stepMin, s.use24h) },
     left: { words: "in", target: p.target }, circle: { cap: "NEXT", min: stepMin }, urgent: false,
@@ -1515,7 +1569,7 @@ function inlineWidget(s, p, wx) {
     : st.phase === "plan" ? "Bed " + p.bed + " · alarm " + p.alarm
     : st.phase === "late" ? "Sleep now · alarm " + p.alarm
     : st.next >= s.steps.length ? s.eventLabel + " at " + p.event
-    : p.nextLabel + " by " + clock(s.eventMin - s.steps[st.next].before, s.use24h)
+    : p.nextLabel + " by " + clock(p.stepMin(s.steps[st.next].before), s.use24h)
   w.addText("☾ " + line + (wx ? " · " + wx.temp + "°" : ""))
   w.refreshAfterDate = p.refresh
   return w
@@ -1697,19 +1751,20 @@ async function tell(title, message) {
 // steps before it move by the same amount, so their gaps stay the same (as on
 // the desktop with "earlier steps follow"; TL.moveStep sets the limits).
 function moveStep(s, i, clockMin) {
-  let shift = mod(clockMin - (s.eventMin - s.steps[i].before))
+  const at = eventMoment(nowParts(), s), was = TL.clockBefore(at, s.steps[i].before)
+  let shift = mod(clockMin - was)
   if (shift > DAY / 2) shift -= DAY
-  const moved = TL.moveStep(s.steps, i, s.steps[i].before - shift, true)
+  const moved = TL.moveStep(s.steps, i, TL.realBefore(at, mod(TL.clockAt(at) - was) - shift), true)
   moved.steps.forEach((x, j) => { s.steps[j].before = x.before })   // each step keeps its alarms
   return !moved.clamped    // false when a limit stopped it short
 }
 
 async function stepMenu(s, i) {
   const st = s.steps[i]
-  const pick = await choose(st.label, clock(s.eventMin - st.before, s.use24h) + " · " + duration(st.before) + " before the event",
+  const pick = await choose(st.label, clock(stepClock(nowParts(), s, st.before), s.use24h) + " · " + duration(st.before) + " before the event",
     ["Change the time", "Rename", ...(i > 0 ? ["Remove"] : [])])
   if (pick === 0) {
-    const min = await pickClock(mod(s.eventMin - st.before))
+    const min = await pickClock(stepClock(nowParts(), s, st.before))
     if (min != null && !moveStep(s, i, min)) await tell("Moved as far as it can go", "A step can't pass the step after it, or start more than 12 hours before the event.")
   } else if (pick === 1) {
     const name = await askText("Rename", st.label)
@@ -1722,7 +1777,7 @@ async function stepMenu(s, i) {
 
 async function stepsMenu(s) {
   while (true) {
-    const lines = s.steps.map(x => clock(s.eventMin - x.before, s.use24h) + "   " + x.label)
+    const lines = s.steps.map(x => clock(stepClock(nowParts(), s, x.before), s.use24h) + "   " + x.label)
     const pick = await choose("Steps", "Earlier steps follow when you move one, keeping their gaps.", [...lines, "+ Add a step"])
     if (pick < 0) return
     if (pick < s.steps.length) { await stepMenu(s, pick); save(s); continue }
@@ -1783,7 +1838,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const spelled = (d) => MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + clock(d.getHours() * 60 + d.getMinutes(), false)
 function shortcutInfo(s, now, input) {
   const p = plan(now, s), st = p.st
-  const alarmMin = mod(s.eventMin - s.steps[0].before)
+  const alarmMin = p.alarmMin
   const raw = input == null ? "" : String(input).trim()
   const windHours = raw !== "" && isFinite(Number(raw)) ? Number(raw) : 2
   const toBed = st.phase === "plan" ? st.untilSleep : st.phase === "late" ? 0 : -1
@@ -1795,23 +1850,23 @@ function shortcutInfo(s, now, input) {
     phase: st.phase,
     nightOff: p.off,
     title: s.title,
-    bedtime: clock(alarmMin - s.sleepHours * 60, false),
+    bedtime: clock(p.bedMin, false),
     alarm: clock(alarmMin, false),
     alarm24: clock(alarmMin, true),
     event: clock(s.eventMin, false),
-    alarmAt: spelled(ahead(now, mod(alarmMin - now.min) || DAY)),
+    alarmAt: spelled(new Date(ringEvent(now, s) - s.steps[0].before * 60000)),
     eventAt: spelled(ahead(now, st.untilEvent)),
     minutesToBed: toBed,
     minutesToAlarm: st.phase === "routine" ? -1 : st.untilAlarm,
     windDown,
     windDownText: windDown ? "yes" : "no",
-    alarmTimes: ring ? alarmPlan(s).map(a => clock(a.min, false)) : [],
+    alarmTimes: ring ? alarmPlan(s, now).map(a => clock(a.min, false)) : [],
     // The same alarms with a label each, for the alarm screen ("Wake-Up · Out of
     // Bed"). Every label starts with "Wake-Up": that's how the shortcut finds
     // and deletes its old alarms. See iphone/ALARMS.md.
-    alarms: ring ? alarmPlan(s).map(a => ({ time: clock(a.min, false), label: "Wake-Up · " + a.label })) : [],
-    stepTimes: ring ? s.steps.map(x => clock(s.eventMin - x.before, false)) : [],
-    steps: s.steps.map(x => ({ label: x.label, time: clock(s.eventMin - x.before, false) }))
+    alarms: ring ? alarmPlan(s, now).map(a => ({ time: clock(a.min, false), label: "Wake-Up · " + a.label })) : [],
+    stepTimes: ring ? s.steps.map(x => clock(p.stepMin(x.before), false)) : [],
+    steps: s.steps.map(x => ({ label: x.label, time: clock(p.stepMin(x.before), false) }))
       .concat([{ label: s.eventLabel, time: clock(s.eventMin, false) }]),
   }
 }
@@ -1898,7 +1953,7 @@ async function alarmStepMenu(s, i) {
     const x = s.steps[i], gap = gapAfter(s.steps, i)
     const nextLabel = i < s.steps.length - 1 ? s.steps[i + 1].label : s.eventLabel
     const options = [
-      x.ring ? "Alarm at " + clock(s.eventMin - x.before, s.use24h) + ": on" : "Alarm at " + clock(s.eventMin - x.before, s.use24h) + ": off",
+      x.ring ? "Alarm at " + clock(stepClock(nowParts(), s, x.before), s.use24h) + ": on" : "Alarm at " + clock(stepClock(nowParts(), s, x.before), s.use24h) + ": off",
       "Extra alarms until " + nextLabel + ": " + (x.extras ? x.extras + ", " + spacing(gap, x.extras) : "none"),
     ]
     const pick = await choose(x.label, duration(gap) + " until " + nextLabel + ".", options, "Back")
@@ -1917,11 +1972,14 @@ async function alarmStepMenu(s, i) {
 
 async function alarmsMenu(s) {
   while (true) {
-    const live = await withCalendar(s, nowParts())   // the times as they'll really ring (calendar or yours)
-    const all = alarmPlan(live)
+    const now = nowParts(), live = await withCalendar(s, now)   // the times as they'll really ring (calendar or yours)
+    const all = alarmPlan(live, now), twice = all.filter(a => a.twice)
     const list = all.length ? all.map(a => clock(a.min, s.use24h) + (a.extra ? "  ·  extra" : "  ·  " + a.label)).join("\n") : "No alarms: turn one on below."
-    const lines = s.steps.map((x, i) => clock(live.eventMin - x.before, s.use24h) + "  " + x.label + (x.ring ? " · alarm" : "") + (x.extras ? " · +" + x.extras + " after" : ""))
-    const pick = await choose("Alarms (" + all.length + ")", list, ["Set my alarms now", ...lines], "Back")
+    const lines = s.steps.map((x, i) => clock(TL.clockBefore(ringEvent(now, live), x.before), s.use24h) + "  " + x.label + (x.ring ? " · alarm" : "") + (x.extras ? " · +" + x.extras + " after" : ""))
+    // The Clock app takes a time, not a date, so a time that comes twice is its choice to make.
+    const warn = twice.length ? "\n\nThe clocks go back that night, so " + twice.map(a => clock(a.min, s.use24h)).join(", ") + (twice.length > 1 ? " come" : " comes")
+      + " twice. The plan means the second time, and the Clock app may ring the first time, an hour early." : ""
+    const pick = await choose("Alarms (" + all.length + ")", list + warn, ["Set my alarms now", ...lines], "Back")
     if (pick < 0) return
     if (pick === 0) { save(s); return await setAlarmsNow() }
     await alarmStepMenu(s, pick - 1)
@@ -2097,7 +2155,7 @@ async function menu() {
       : live.from === "none" ? "No " + s.follow.title + " event in the next 24 hours" + (live.calendarOff ? ". " : ": using your set time. ")
       : live.calendarGone ? "The followed calendar is gone: using your set time. " : ""
     const summary = source + (p.off ? "Night off: no alarm for " + p.eventDay + "."
-      : "Asleep by " + p.bed + " · alarm " + p.alarm + " · " + live.eventLabel + " " + p.event)
+      : "Asleep by " + p.bed + " · alarm " + p.alarm + " · " + live.eventLabel + " " + p.event + (p.clockNotes.length ? ".\n" + p.clockNotes.join(" ") : ""))
     const items = [
       newer && s.updates !== "off" ? ["Install version " + note.latest + " (you have " + VERSION + ")", () => installNow()] : null,
       [live.from === "calendar" ? "Event time: " + p.event + " from " + s.follow.title + " (yours: " + clock(s.eventMin, s.use24h) + ")"
