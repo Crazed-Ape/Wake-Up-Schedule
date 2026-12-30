@@ -101,4 +101,35 @@ t("an event after midnight on an ordinary night", () => {
   assert.strictEqual(st.eventIsToday, false);
   assert.strictEqual(st.alarmClock, 22 * H + 50, "alarm 10:50 PM the day before");
 });
+t("an event in the hour the clocks jump over", () => {
+  const nowMs = local(2027, 3, 13, 20, 0), ev = 150, st = TL.statusAt(nowMs, TL.nextAt(nowMs, ev), ev, steps, 8);   // 2:30 AM never comes
+  assert.strictEqual(st.eventSkipped, true); assert.strictEqual(st.eventClock, 210);
+  assert.deepStrictEqual(TL.clockNotes(st, ev, false), ["Clocks go forward an hour tonight.", "They jump over 2:30 AM, so this counts to 3:30 AM."]);
+  const later = local(2027, 3, 14, 3, 10), s2 = TL.statusAt(later, TL.nextAt(later, ev), ev, steps, 8);
+  assert.strictEqual(s2.untilEvent, 20); assert.strictEqual(s2.eventIsToday, true, "still this morning's"); assert.strictEqual(s2.wallUntilEvent, 20);
+});
+t("an alarm in the hour that comes twice", () => {
+  const nowMs = local(2027, 11, 6, 20, 0), at = (ev, before) => { const s = [{ label: "a", before }]; return TL.statusAt(nowMs, TL.nextAt(nowMs, ev), ev, s, 4); };
+  const second = at(EVENT, 370);                                 // 7:30 less 6h 10m: 1:20 AM, after the change
+  assert.strictEqual(second.alarmClock, 80); assert.strictEqual(second.alarmRepeat, 2);
+  assert.deepStrictEqual(TL.clockNotes(second, EVENT, false), ["Clocks go back an hour tonight.", "1:20 AM comes twice: the alarm is the second, after the clocks go back."]);
+  const first = at(EVENT, 430);
+  assert.strictEqual(first.alarmClock, 80); assert.strictEqual(first.alarmRepeat, 1);
+  assert(TL.clockNotes(first, EVENT, true)[1].startsWith("01:20 comes twice: the alarm is the first, before"));
+  assert.strictEqual(at(EVENT, 300).alarmRepeat, 0, "2:30 AM comes once"); assert.strictEqual(at(EVENT, 490).alarmRepeat, 0, "12:20 AM too");
+});
+t("no notes on an ordinary night, or without a real moment", () => {
+  const nowMs = local(2027, 6, 9, 20, 0);
+  assert.deepStrictEqual(TL.clockNotes(TL.statusAt(nowMs, TL.nextAt(nowMs, EVENT), EVENT, steps, 8), EVENT, false), []);
+  assert.deepStrictEqual(TL.clockNotes(TL.status(1200, EVENT, steps, 8), EVENT, false), []);
+});
+t("a step set to a clock time lands on it, across the change too", () => {
+  for (const [y, mo, d, gone] of [[2027, 3, 14, [120, 180]], [2027, 11, 7, null], [2027, 6, 10, null]]) {
+    const nowMs = local(y, mo, d, 0, 0) - 4 * 3600000, eventMs = TL.nextAt(nowMs, EVENT);
+    for (let want = 0; want < EVENT; want += 5) {
+      if (gone && want >= gone[0] && want < gone[1]) continue;    // that hour doesn't exist
+      assert.strictEqual(TL.clockBefore(eventMs, TL.realBefore(eventMs, EVENT - want)), want, [y, mo, d, want].join(" "));
+    }
+  }
+});
 console.log(n + " daylight-saving checks passed");

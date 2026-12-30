@@ -243,6 +243,11 @@ for i in range(6):
     for back_colour in (K("String(theme.cardBg)"), K("String(theme.lift(theme.cardBg, 1.18))"), K("String(theme.bed)"), K("String(theme.bannerBase)")):
         worst = min([worst] + [contrast(t, back_colour) for t in small()])
 check("the small print reads at 4.5:1 or better on every preset card colour and on the panels", worst >= 4.5, True)
+worst = 99
+for i in range(6):
+    S("setPalette(%d)" % i); wait(50)
+    worst = min(worst, contrast(K("String(theme.barInk)"), K("String(theme.titleBar)")))
+check("the title bar's words read at 4.5:1 or better on every preset card colour", worst >= 4.5, True)
 S("setPalette(%d)" % was); wait(50)
 R("cfg.background = 'stars'; cfg.backgroundFlow = 0; cfg.backgroundAngle = 0"); wait(200)
 

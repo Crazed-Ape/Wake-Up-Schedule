@@ -203,9 +203,9 @@ Item {
     function nudgeStep(index, delta) { return moveStepTo(index, steps.get(index).before - delta) }
     // Moves a step to a clock time, read as the time closest to where it is now.
     function setStepClock(index, clockMin) {
-        var shift = TL.mod(clockMin - stepClock(index))
+        var before = TL.mod(TL.clockAt(eventMs) - stepClock(index)), shift = TL.mod(clockMin - stepClock(index))
         if (shift > TL.DAY / 2) shift -= TL.DAY
-        return nudgeStep(index, shift)
+        return moveStepTo(index, TL.realBefore(eventMs, before - shift))
     }
     function addStep() {
         var result = TL.addStep(stepArray())

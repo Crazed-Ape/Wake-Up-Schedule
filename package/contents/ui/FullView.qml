@@ -268,9 +268,9 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "WAKE-UP SCHEDULE"
-                        color: view.theme.bright
+                        color: view.theme.barInk
                         style: view.theme.fx ? Text.Raised : Text.Normal
-                        styleColor: Qt.rgba(0, 0, 0, 0.35)
+                        styleColor: view.theme.barInkDark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.35)
                         // Small enough to fit between three buttons on each side, even at the narrowest card.
                         font.family: view.theme.mono; font.pixelSize: view.theme.fs(12); font.letterSpacing: 1.2
                     }
@@ -447,7 +447,7 @@ Item {
                         // On a night off the plan stays visible and editable, just quieter.
                         SleepBanner {
                             x: 20; width: parent.width - 40
-                            opacity: view.store.nightOff ? 0.38 : 1
+                            opacity: view.store.nightOff ? view.theme.quiet : 1
                             Behavior on opacity { NumberAnimation { duration: 180 } }
                             theme: view.theme; store: view.store
                             lively: view.showing
@@ -470,7 +470,7 @@ Item {
                         width: body.colW
                         x: body.two ? Math.round(body.width / 2) + 1 : leftCol.x
                         y: body.two ? 0 : leftCol.height
-                        opacity: view.store.nightOff ? 0.38 : 1
+                        opacity: view.store.nightOff ? view.theme.quiet : 1
                         Behavior on opacity { NumberAnimation { duration: 180 } }
                         Item { width: 1; height: body.two ? 16 : 0 }
 

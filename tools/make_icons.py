@@ -29,7 +29,7 @@ MOON = re.search(r'var moon = "([^"]+)"', icons).group(1)
 looks = subprocess.run(["node", "-e", """
 const fs = require('fs'); const src = fs.readFileSync(process.argv[1], 'utf8').replace('.pragma library', '');
 const TL = new Function(src + '; return { SLEEP_LOOK };')();
-console.log(JSON.stringify(Object.fromEntries(Object.entries(TL.SLEEP_LOOK).map(([h, l]) => [h, l.color]))));
+console.log(JSON.stringify(Object.fromEntries(Object.entries(TL.SLEEP_LOOK).map(([h, l]) => [h, l.deep]))));
 """, os.path.join(ROOT, "package/contents/code/timeline.js")], capture_output=True, text=True, check=True).stdout
 import json
 SLEEP = json.loads(looks)

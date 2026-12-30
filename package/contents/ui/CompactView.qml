@@ -62,7 +62,7 @@ Item {
     readonly property color tone: readable(alert && alertRed ? alertColor
                                 : headline.tone === "off" ? Qt.alpha(textColor, 0.55)
                                 : !tint ? textColor
-                                : headline.tone === "sleep" ? Qt.lighter(TL.sleepLook(headline.hours).color, 1.3)
+                                : headline.tone === "sleep" ? Qt.lighter(TL.sleepLook(headline.hours).deep, 1.3)
                                 : headline.tone === "go" ? theme.alarm : textColor, 4.5)
     readonly property color moonColor: readable(alert && alertRed ? alertColor
                                      : headline.tone === "off" ? Qt.alpha(textColor, 0.4)

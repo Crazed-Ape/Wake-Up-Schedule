@@ -3,7 +3,7 @@ import "../../code/timeline.js" as TL
 
 // Changes one clock time, three ways:
 //   - the buttons step it earlier or later (hold to keep going);
-//   - type a time in the middle ("6:10", "610", "6p", "18:10") and press Enter;
+//   - type a time in the middle ("6:10", "610", "6 p.m.", "noon", "18:10") and press Enter;
 //   - scroll over the middle, or press Up/Down in it (Shift: one minute).
 // It owns no time itself: it shows `minutes` and reports what was asked.
 //
@@ -55,7 +55,7 @@ Item {
                 selectedTextColor: editor.theme.text
                 font.family: editor.theme.numberFont; font.pixelSize: editor.theme.fs(15); font.weight: Font.DemiBold; font.variableAxes: ({ "wght": 600 })
                 selectByMouse: true
-                maximumLength: 9
+                maximumLength: 12   // "12 midnight", "10:30 p.m."
 
                 // True from your first keystroke until the time is set or put back.
                 property bool typing: false

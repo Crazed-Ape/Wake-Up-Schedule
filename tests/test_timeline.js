@@ -7,6 +7,18 @@ let n = 0; const t = (name, fn) => { fn(); n++; };
 const ok = s => { for (let i = 0; i < s.length; i++) { const nx = i < s.length - 1 ? s[i + 1].before : 0; assert(s[i].before - nx >= TL.MIN_GAP, "gap " + JSON.stringify(s)); } assert(s[0].before <= TL.MAX_LEAD); };
 const D = TL.defaultSteps;
 
+t("the sleep colours read on the panel's own glow", () => {
+  // WCAG contrast. The worst place the words can sit: the brightest of the glow, over the panel, over each card colour.
+  const lin = v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4, lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), over = (a, b, t) => a.map((v, i) => v * t + b[i] * (1 - t));
+  const hsl = (h, s, l) => { const m = s / 100 * Math.min(l / 100, 1 - l / 100); return [0, 8, 4].map(n => { const k = (n + h / 30) % 12; return l / 100 - m * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }); };
+  for (let h = 1; h <= 8; h++) for (const p of TL.PALETTE) {
+    const look = TL.sleepLook(h), side = look.left || look.right;
+    const panel = over(hex("#0d0d15"), hsl(p.h, p.s - 9, p.l - 25), 0.78), back = over(look.border.slice(0, 3).map(v => v / 255), panel, side.a);
+    assert(ratio(hex(look.color), back) >= 4.5, h + "h on " + p.name + ": " + ratio(hex(look.color), back).toFixed(2));
+  }
+});
 t("clock format", () => {
   assert.deepStrictEqual(TL.fmtClock(450), { text: "7:30", period: "AM" });
   assert.deepStrictEqual(TL.fmtClock(0), { text: "12:00", period: "AM" });
@@ -28,7 +40,12 @@ t("parse", () => {
   assert.strictEqual(TL.parseClock("6:10", 5 * 60), 370);     // nearer to 5 AM
   assert.strictEqual(TL.parseClock("12:15", 23 * 60 + 50), 15); // 12:15 AM is nearer to 11:50 PM
   assert.strictEqual(TL.parseClock("6.10", 300), 370);
-  for (const bad of ["", "abc", "25:00", "6:75", "13pm", "0am", "1:2", "12345"]) assert.strictEqual(TL.parseClock(bad, 0), -1, bad);
+  // As people write them.
+  for (const [typed, min] of [["6 p.m.", 1080], ["5:50 a.m.", 350], ["5:50 A.M.", 350], ["6 p.m", 1080], ["6.30 p.m.", 1110], ["10:30 p. m.", 1350],
+    ["noon", 720], ["Midday", 720], ["12 noon", 720], ["midnight", 0], ["12 Midnight", 0], ["18h30", 1110], ["12 a.m.", 0], ["6h30 pm", 1110]])
+    assert.strictEqual(TL.parseClock(typed, 0), min, typed);
+  assert.strictEqual(TL.parseClock("6h30", 5 * 60), 390); assert.strictEqual(TL.parseClock("6h30", 19 * 60), 1110); assert.strictEqual(TL.parseClock("6h", 300), 360);
+  for (const bad of ["", "abc", "25:00", "6:75", "13pm", "0am", "1:2", "12345", "h30", "6h3", "6 p.m.m", "noonish", "11 noon", "p.m.", "6:", ".", "6..30", "13 p.m."]) assert.strictEqual(TL.parseClock(bad, 0), -1, bad);
 });
 t("normalize", () => {
   ok(TL.normalize(D()));

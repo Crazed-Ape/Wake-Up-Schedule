@@ -37,6 +37,12 @@
 23. **The browser version's top row stays put.** The row with the colour, background and 12h/24h buttons now stays at the top of the screen while the schedule scrolls under it, in the browser version and on the front page's phone. Opening the colours or backgrounds from further down scrolls up to show them, and closing them goes back to where you were.
 24. **The installed browser version keeps clear of the phone's status row.** Where the page runs under the phone's clock and battery, as from an iPhone's Home Screen, it starts below them and the top row stops below them too, with its colour carried up behind the clock. Where the phone keeps its status row to itself, nothing changes.
 25. **The phone on the front page has a status row:** the time now, in your own 12 or 24 hour style, with signal, Wi-Fi and battery beside the camera. It turns dark on the lighter card colours so it stays readable.
+26. **Typed times understand more ways of writing them:** "6 p.m.", "5:50 a.m.", "noon", "midnight", "6h30" and "6h" now work wherever you type a time (browser, Plasma and Windows). Before, some were refused and the box ran out of room for others.
+27. **Nights the clocks change are right in the browser version and on iPhone.** Bedtime, the time left and each step were an hour off on those two nights. Every version now also says when your event's time is skipped that night, or when an alarm's time comes twice and which of the two it is. On iPhone, the alarms menu warns about that alarm.
+28. **Faint words are readable.** The title bar's words turn dark on the yellow and green cards, the chosen AM or PM in the browser version's time editor is dark on its pale button, and a night off dims the plan less, so you can still read it.
+29. **A short night's red, orange and green are lighter,** so the bedtime and the hours of sleep stand out on the dark box. The moons in the panel and the tray keep their colours.
+30. **Browser version: the time editor's Set button works on a narrow screen.** The panel moved as you pressed it, so the press was lost and only Enter set the time.
+31. **Windows: the About section says more:** that the app is free software under the GPL with a link to its page, what stays on your PC and the two things it goes online for.
 
 ## 1.13.0
 

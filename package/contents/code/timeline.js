@@ -151,16 +151,18 @@ function pushRecent(list, min) {
 }
 
 // How each amount of sleep looks: 6 to 8 hours glow green from the left,
-// 5 and under warm up to red from the right.
+// 5 and under warm up to red from the right. Each colour is written in, small print included, so it
+// reads at 4.5:1 or better on the panel's own glow (tests/test_timeline.js): the less sleep, the more it matters.
+// `deep` is the same step in a stronger shade, for the panel's and the tray's moon, which lighten it themselves.
 var SLEEP_LOOK = {
-    8: { color: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
-    7: { color: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
-    6: { color: "#339936", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
-    5: { color: "#8b791d", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
-    4: { color: "#9e5c1a", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
-    3: { color: "#ab3f17", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
-    2: { color: "#b22215", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
-    1: { color: "#ba1212", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
+    8: { color: "#2cdd76", deep: "#2cdd76", border: [42, 200, 120, 0.38],  left: { rx: 95, ry: 72, a: 0.22 }, glow: { base: 0.17, scale: 1.22, dur: 3200, size: 68 } },
+    7: { color: "#2cba54", deep: "#2cba54", border: [38, 170, 100, 0.32],  left: { rx: 76, ry: 66, a: 0.17 }, glow: { base: 0.12, scale: 1.18, dur: 3000, size: 56 } },
+    6: { color: "#359e38", deep: "#339936", border: [35, 145, 80, 0.24],   left: { rx: 58, ry: 60, a: 0.13 }, glow: { base: 0.08, scale: 1.14, dur: 2800, size: 44 } },
+    5: { color: "#aa9423", deep: "#8b791d", border: [170, 148, 28, 0.32],  right: { rx: 30, ry: 55, a: 0.18 } },
+    4: { color: "#db8024", deep: "#9e5c1a", border: [185, 110, 28, 0.34],  right: { rx: 45, ry: 60, a: 0.24 } },
+    3: { color: "#e77449", deep: "#ab3f17", border: [185, 72, 28, 0.36],   right: { rx: 60, ry: 65, a: 0.29 } },
+    2: { color: "#ec6a5e", deep: "#b22215", border: [185, 38, 28, 0.38],   right: { rx: 75, ry: 70, a: 0.33 } },
+    1: { color: "#f16f6f", deep: "#ba1212", border: [200, 28, 20, 0.42],   right: { rx: 90, ry: 75, a: 0.38 } }
 };
 
 function sleepLook(hours) {
@@ -203,19 +205,22 @@ function fmtDuration(mins) {
     return m + "m";
 }
 
-// Reads a typed time: "6:10", "610", "6", "6:10pm", "6p", "18:10", "0610".
+// Reads a typed time: "6:10", "610", "6", "6:10pm", "6p", "18:10", "0610", and as people write them:
+// "6 p.m.", "5:50 a.m.", "6h30", "noon", "midnight".
 // Returns minutes after midnight, or -1 when it isn't a time.
 // Without am/pm, a 1 to 12 o'clock time could be either half of the day, so
 // the half closest to `nearMin` (what the field showed before) wins.
 function parseClock(text, nearMin) {
-    var t = String(text).trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, ":");
-    var m = /^(\d{1,2})(?::?(\d{2}))?(a|am|p|pm)?$/.exec(t);
+    var t = String(text).toLowerCase().replace(/\s+/g, "");
+    if (/^(12)?(noon|midday)$/.test(t)) return 720;
+    if (/^(12)?midnight$/.test(t)) return 0;
+    var m = /^(\d{1,2})(?:[:.h]?(\d{2})|h)?(?:([ap])\.?(?:m\.?)?)?$/.exec(t);
     if (!m) return -1;
     var h = parseInt(m[1], 10), mi = m[2] ? parseInt(m[2], 10) : 0, half = m[3];
     if (mi > 59) return -1;
     if (half) {
         if (h < 1 || h > 12) return -1;
-        return (h % 12 + (half.charAt(0) === "p" ? 12 : 0)) * 60 + mi;
+        return (h % 12 + (half === "p" ? 12 : 0)) * 60 + mi;
     }
     if (h > 23) return -1;
     if (h === 0 || h > 12 || nearMin === undefined || nearMin < 0)
@@ -457,14 +462,51 @@ function clockBefore(eventMs, before) { return clockAt(eventMs - before * 60000)
 //   bedClock, alarmClock: the bedtime and alarm as the clock will read them
 //   clockChange: minutes the clocks move between now (or bedtime, if later) and the event:
 //                60 when they go forward an hour, -60 when they go back, 0 most nights.
+//   eventSkipped: the clocks jump over eventMin that night, so the event's moment reads eventClock instead.
+//   alarmRepeat: 1 or 2 when the clock reads the alarm's time twice that night and the alarm is the first
+//                or the second of them; 0 every other night.
 function statusAt(nowMs, eventMs, eventMin, steps, sleepHours) {
     var alarmMs = eventMs - steps[0].before * 60000, bedMs = alarmMs - sleepHours * 3600000;
     var s = status(clockAt(nowMs), eventMin, steps, sleepHours, (eventMs - nowMs) / 60000);
     s.eventMs = eventMs;
+    s.eventClock = clockAt(eventMs);
+    s.eventSkipped = s.eventClock !== mod(Math.round(eventMin));
+    if (s.eventSkipped) {   // count the days from the time the clock will really read
+        s.wallUntilEvent = mod(s.eventClock - clockAt(nowMs)) || DAY;
+        s.eventIsToday = clockAt(nowMs) + s.wallUntilEvent < DAY;
+    }
     s.bedClock = clockAt(bedMs);
     s.alarmClock = clockAt(alarmMs);
+    s.alarmRepeat = clockRepeat(alarmMs);
     s.clockChange = new Date(Math.max(nowMs, bedMs)).getTimezoneOffset() - new Date(eventMs).getTimezoneOffset();
     return s;
+}
+// On the night the clocks go back, an hour of clock times comes round twice. 1 or 2: which of the two
+// this moment is. 0: its clock time comes once. (Half an hour in a few places, so both are tried.)
+function clockRepeat(ms) {
+    for (var d = 30; d <= 60; d += 30) {
+        if (clockAt(ms + d * 60000) === clockAt(ms)) return 1;
+        if (clockAt(ms - d * 60000) === clockAt(ms)) return 2;
+    }
+    return 0;
+}
+// `before` is clock minutes ahead of the event. The real minutes that land on the same clock time: the
+// same number, except across a clock change (tests/test_dst.js).
+function realBefore(eventMs, before) {
+    var off = mod(clockBefore(eventMs, before) - (clockAt(eventMs) - before));
+    return before + (off > DAY / 2 ? off - DAY : off);
+}
+// What to say about the clocks changing, one sentence each: [] on every other night. `st` is from statusAt.
+function clockNotes(st, eventMin, use24h) {
+    var out = [];
+    if (!st || !isFinite(st.eventMs)) return out;
+    var by = Math.abs(st.clockChange) === 60 ? "an hour" : fmtDuration(Math.abs(st.clockChange));
+    if (st.clockChange) out.push("Clocks go " + (st.clockChange > 0 ? "forward " : "back ") + by + " tonight.");
+    if (st.eventSkipped)
+        out.push("They jump over " + fmtClockLine(eventMin, use24h) + ", so this counts to " + fmtClockLine(st.eventClock, use24h) + ".");
+    if (st.alarmRepeat && st.phase !== "routine")
+        out.push(fmtClockLine(st.alarmClock, use24h) + " comes twice: the alarm is the " + (st.alarmRepeat === 1 ? "first, before" : "second, after") + " the clocks go back.");
+    return out;
 }
 // The clock time of something `before` minutes ahead of the event: from the real moment
 // when statusAt made `st`, otherwise by the clock alone.
